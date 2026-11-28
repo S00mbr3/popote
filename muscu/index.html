@@ -82,6 +82,15 @@ h2.title{font-family:var(--display);font-weight:800;font-size:clamp(1.5rem,6.5vw
 .band-in{display:flex;align-items:center;gap:8px;font-size:.84rem;color:var(--soft);margin-top:4px}
 .band-in input{flex:1;min-width:0;border:1px solid var(--rule);background:var(--paper);border-radius:10px;padding:6px 10px;font-size:.88rem}
 .sets{border-top:1px solid var(--rule)}
+.lvl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.84rem;margin-top:2px}
+.lvl-n{font-weight:700;color:var(--ink);background:var(--chip);border-radius:999px;padding:2px 10px}
+.lvl-t{color:var(--soft)}
+.lvl .sp{flex:1}
+.lvl-b{width:34px;height:30px;border-radius:9px;border:1.5px solid var(--rule);background:var(--card);font-weight:700;font-size:1.05rem;line-height:1}
+.lvl-b:disabled{opacity:.35}
+.up{display:flex;gap:10px;align-items:center;background:var(--chip);border-radius:12px;padding:10px 12px;font-size:.86rem;margin-top:6px}
+.up b{color:var(--ink)}
+.up .btn{flex:none}
 .set{display:grid;grid-template-columns:4.6rem 1fr auto;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid var(--rule)}
 .set:last-child{border-bottom:0}
 .set label{font-size:.85rem;font-weight:600;color:var(--soft)}
@@ -204,21 +213,27 @@ ul.rules li b{font-family:var(--display);font-size:.95rem}
 
 <script>
 /* ---------- Programme ---------- */
+/* Niveaux : même nombre de séries, même fourchette, même repos -> la séance ne s'allonge pas, seule la difficulté monte. */
+const BAND = ["Élastique léger","Élastique moyen","Élastique fort","Élastique fort, prise raccourcie","Élastique fort + 2 s de pause en contraction","Deux élastiques"];
 const EX = {
-  pompes:   {name:"Pompes classiques", mus:["pecs","tri"]},
-  devel:    {name:"Développé pectoral à l'élastique", mus:["pecs","tri"]},
-  exttri:   {name:"Extensions triceps à l'élastique", mus:["tri"]},
-  rowing:   {name:"Rowing à l'élastique", mus:["dos"]},
-  curl:     {name:"Curl biceps à l'élastique", mus:["bi"]},
-  marteau:  {name:"Curl marteau", mus:["bi"]},
-  squat:    {name:"Squats au poids du corps", mus:["jambes"]},
-  gainage:  {name:"Gainage ventral", mus:["abdos"], unit:"s"},
-  deadbug:  {name:"Dead bug", mus:["abdos"]},
-  pompelast:{name:"Pompes avec élastique", mus:["pecs","tri"]},
-  serrees:  {name:"Pompes serrées", mus:["pecs","tri"]},
-  ecartes:  {name:"Écartés pectoraux à l'élastique", mus:["pecs"]},
-  elevlat:  {name:"Élévations latérales", mus:["epaules"]}
+  pompes:   {name:"Pompes classiques", mus:["pecs","tri"], bw:true, start:1, lad:["Pompes sur les genoux","Pompes classiques","Pompes pieds surélevés","Pompes déficit (mains sur deux livres)","Pompes pieds surélevés + élastique","Pompes archer"]},
+  devel:    {name:"Développé pectoral à l'élastique", mus:["pecs","tri"], lad:BAND},
+  exttri:   {name:"Extensions triceps à l'élastique", mus:["tri"], lad:BAND},
+  rowing:   {name:"Rowing à l'élastique", mus:["dos"], lad:BAND},
+  curl:     {name:"Curl biceps à l'élastique", mus:["bi"], lad:BAND},
+  marteau:  {name:"Curl marteau", mus:["bi"], lad:BAND},
+  squat:    {name:"Squats au poids du corps", mus:["jambes"], bw:true, lad:["Squats au poids du corps","Squats tempo lent (4 s de descente)","Squats sautés","Fentes bulgares (pied arrière sur une chaise)","Fentes bulgares tempo lent"]},
+  gainage:  {name:"Gainage ventral", mus:["abdos"], unit:"s", bw:true, start:1, lad:["Gainage sur les genoux","Gainage ventral","Gainage pieds surélevés","Gainage en levant un bras en alternance","Gainage contraction maximale (RKC)"]},
+  deadbug:  {name:"Dead bug", mus:["abdos"], bw:true, lad:["Dead bug","Dead bug lent (3 s par mouvement)","Dead bug avec élastique tendu","Dead bug jambes tendues"]},
+  pompelast:{name:"Pompes avec élastique", mus:["pecs","tri"], lad:BAND},
+  serrees:  {name:"Pompes serrées", mus:["pecs","tri"], bw:true, start:1, lad:["Pompes serrées sur les genoux","Pompes serrées","Pompes serrées pieds surélevés","Pompes diamant","Pompes diamant pieds surélevés"]},
+  ecartes:  {name:"Écartés pectoraux à l'élastique", mus:["pecs"], lad:BAND},
+  elevlat:  {name:"Élévations latérales", mus:["epaules"], lad:BAND}
 };
+const lvlOf = id => { const v = (settings.levels || {})[id]; return v != null ? v : (EX[id].start || 0); };
+const exName = (id, lvl) => EX[id].bw ? EX[id].lad[lvl != null ? lvl : lvlOf(id)] : EX[id].name;
+const topOf = reps => parseInt(String(reps).split("–").pop(), 10);
+function setLevel(id, v){ settings.levels = settings.levels || {}; settings.levels[id] = Math.max(0, Math.min(EX[id].lad.length-1, v)); save("settings", settings); }
 const S = {
   lun:{day:"Lundi", short:"Lun", title:"Pectoraux et triceps", dur:"15–20 min", ex:[
     {id:"pompes", sets:3, reps:"8–20", note:"Descente lente, amplitude complète."},
@@ -259,7 +274,7 @@ const PHASES = [
   [1,2,"Apprentissage","2 séries par exercice si nécessaire."],
   [3,4,"Programme complet","Toutes les séries, technique propre."],
   [5,6,"Augmentation de la résistance","Élastique plus dur ou prise plus courte."],
-  [7,8,"Variantes plus difficiles","Dernière série proche de l'échec."]
+  [7,8,"Variantes plus difficiles","Dernière série de chaque exercice proche de l'échec."]
 ];
 
 /* ---------- Stockage ---------- */
@@ -295,7 +310,7 @@ function lastFor(id, exclude){
   for(let i = log.length-1; i >= 0; i--){
     if(log[i].id === exclude) continue;
     const e = log[i].ex.find(x => x.id === id);
-    if(e && e.sets.length) return {date: log[i].date, sets: e.sets, band: e.band};
+    if(e && e.sets.length) return {date: log[i].date, sets: e.sets, band: e.band, lvl: e.lvl};
   }
   return null;
 }
@@ -321,24 +336,27 @@ function renderSeance(){
   s.ex.forEach((e, i) => {
     const d = live && draft.ex[i];
     const last = lastFor(e.id);
+    const atFail = programWeek() >= 7;
+    const sameLevel = last && (last.lvl == null || last.lvl === lvlOf(e.id));
     const band = d ? d.band : (last && last.band) || "";
     const u = unitOf(e.id);
     let rows = "";
     for(let j = 0; j < e.sets; j++){
       const st = d && d.sets[j];
-      const ph = last && last.sets[j] != null ? last.sets[j] : e.reps.split("–")[0];
+      const ph = last && sameLevel && last.sets[j] != null ? last.sets[j] : e.reps.split("–")[0];
       rows += `<div class="set${st&&st.done?" done":""}">
-        <label for="r-${i}-${j}">Série ${j+1}</label>
+        <label for="r-${i}-${j}">Série ${j+1}${atFail && j===e.sets-1?'<br><span style="color:var(--accent);font-size:.75rem">proche échec</span>':""}</label>
         <div class="field"><input id="r-${i}-${j}" inputmode="numeric" pattern="[0-9]*" data-i="${i}" data-j="${j}" value="${st&&st.r!=null?st.r:""}" placeholder="${esc(ph)}"><span class="unit">${u}</span></div>
         <button class="check" type="button" data-ci="${i}" data-cj="${j}" aria-label="Valider la série ${j+1}">${CHECK}</button>
       </div>`;
     }
     h += `<article class="card ex">
       <div class="ex-h">
-        <div class="ex-name"><span>${esc(EX[e.id].name)}</span><span class="ex-target num">${e.sets} × ${e.reps}${u==="s"?" s":""}</span></div>
+        <div class="ex-name"><span>${esc(exName(e.id))}</span><span class="ex-target num">${e.sets} × ${e.reps}${u==="s"?" s":""}</span></div>
+        ${levelBox(e)}
         ${e.note?`<div class="ex-note">${esc(e.note)}</div>`:""}
-        <div class="ex-last">${last?`Dernière fois (${fmtDate(last.date)}) : <b class="num">${last.sets.join(" · ")}</b> ${u}`:"Première fois : note tes répétitions pour suivre la progression."}</div>
-        <div class="band-in"><label for="b-${i}">Résistance</label><input id="b-${i}" data-band="${i}" value="${esc(band)}" placeholder="ex. élastique rouge, pieds surélevés"></div>
+        <div class="ex-last">${last?`Dernière fois (${fmtDate(last.date)}${sameLevel?"":", niveau "+((last.lvl||0)+1)}) : <b class="num">${last.sets.join(" · ")}</b> ${u}`:"Première fois : note tes répétitions pour suivre la progression."}</div>
+        <div class="band-in"><label for="b-${i}">Note</label><input id="b-${i}" data-band="${i}" value="${esc(band)}" placeholder="ex. élastique rouge, sensation, douleur"></div>
       </div>
       <div class="sets">${rows}</div>
     </article>`;
@@ -353,6 +371,16 @@ function renderSeance(){
   h += `<div class="tip" style="margin-top:18px"><b>Tempo 3–1 :</b> 3 s de descente, 1 s de montée. Arrête chaque série quand il ne te reste que 1 à 2 répétitions dans le réservoir.</div>`;
   $("#v-seance").innerHTML = h;
   tickElapsed();
+}
+
+function levelBox(e){
+  const lad = EX[e.id].lad, lvl = lvlOf(e.id), last = lastFor(e.id), top = topOf(e.reps);
+  const sameLvl = last && (last.lvl == null || last.lvl === lvl);
+  const ready = sameLvl && last.sets.length >= e.sets && last.sets.every(r => r >= top) && lvl < lad.length-1;
+  let h = `<div class="lvl"><span class="lvl-n num">Niveau ${lvl+1}/${lad.length}</span>${EX[e.id].bw?"":`<span class="lvl-t">${esc(lad[lvl])}</span>`}<span class="sp"></span>
+    <button type="button" class="lvl-b" data-lvl="${e.id}" data-d="-1" aria-label="Niveau précédent" ${lvl?"":"disabled"}>−</button><button type="button" class="lvl-b" data-lvl="${e.id}" data-d="1" aria-label="Niveau suivant" ${lvl<lad.length-1?"":"disabled"}>+</button></div>`;
+  if(ready) h += `<div class="up"><span>Haut de fourchette atteint sur toutes les séries (<b class="num">${last.sets.join(" · ")}</b>). Niveau suivant : <b>${esc(lad[lvl+1])}</b>, en repartant du bas de la fourchette.</span><button type="button" class="btn small" data-lvl="${e.id}" data-d="1">Monter</button></div>`;
+  return h;
 }
 
 function ensureDraft(){
@@ -371,6 +399,8 @@ function exDraft(i){
 $("#v-seance").addEventListener("click", ev => {
   const chip = ev.target.closest("[data-sess]");
   if(chip){ selected = chip.dataset.sess; renderSeance(); window.scrollTo(0, 0); return; }
+  const lv = ev.target.closest("[data-lvl]");
+  if(lv){ const id = lv.dataset.lvl; setLevel(id, lvlOf(id) + (+lv.dataset.d)); renderSeance(); toast(`${EX[id].bw ? exName(id) : EX[id].name + " : " + EX[id].lad[lvlOf(id)]}`); return; }
   const c = ev.target.closest("[data-ci]");
   if(c){
     const i = +c.dataset.ci, j = +c.dataset.cj, e = S[selected].ex[i];
@@ -407,7 +437,7 @@ function finish(){
   s.ex.forEach((e, i) => {
     const d = draft.ex[i]; if(!d) return;
     const sets = d.sets.filter(z => z.done).map(z => z.r);
-    if(sets.length) entry.ex.push({id: e.id, band: d.band || "", sets});
+    if(sets.length) entry.ex.push({id: e.id, band: d.band || "", lvl: lvlOf(e.id), sets});
   });
   log.push(entry); save("log", log);
   draft = null; save("draft", null); stopTimer();
@@ -492,7 +522,7 @@ function renderProgres(){
   const used = Object.keys(EX).filter(id => log.some(l => l.ex.some(e => e.id === id)));
   if(!used.includes(histEx)) histEx = used[0] || "pompes";
   const chips = (used.length ? used : ["pompes"]).map(id => `<button class="chip" data-hx="${id}" aria-pressed="${id===histEx}">${esc(EX[id].name.replace(" à l'élastique","").replace(" au poids du corps",""))}</button>`).join("");
-  const pts = log.filter(l => l.ex.some(e => e.id === histEx)).slice(-12).map(l => { const e = l.ex.find(x => x.id === histEx); return {date: l.date, best: Math.max(...e.sets), total: e.sets.reduce((a,b)=>a+b,0), band: e.band}; });
+  const pts = log.filter(l => l.ex.some(e => e.id === histEx)).slice(-12).map(l => { const e = l.ex.find(x => x.id === histEx); return {date: l.date, best: Math.max(...e.sets), total: e.sets.reduce((a,b)=>a+b,0), band: e.band, lvl: e.lvl != null ? e.lvl : (EX[histEx].start || 0)}; });
   let chart = `<p class="muted" style="margin:0">Pas encore de série enregistrée. Valide tes séries pendant une séance : la meilleure série de chaque séance s'affichera ici.</p>`;
   if(pts.length){
     const W = 340, H = 170, L = 30, R = 12, T = 14, B = 26;
@@ -504,14 +534,15 @@ function renderProgres(){
     let g = ticks.map(t => `<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--rule)"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end">${t}</text>`).join("");
     const path = pts.map((p,i) => `${i?"L":"M"}${x(i).toFixed(1)},${y(p.best).toFixed(1)}`).join("");
     const area = path + `L${x(pts.length-1).toFixed(1)},${y(lo)}L${x(0).toFixed(1)},${y(lo)}Z`;
+    pts.forEach((p,i) => { if(i && p.lvl !== pts[i-1].lvl){ const xm = (x(i)+x(i-1))/2; g += `<line x1="${xm}" x2="${xm}" y1="${T}" y2="${H-B}" stroke="var(--accent)" stroke-dasharray="3 3"/><text x="${xm+3}" y="${T+8}">N${p.lvl+1}</text>`; } });
     g += `<path d="${area}" fill="var(--bar)" opacity=".12"/><path d="${path}" fill="none" stroke="var(--bar)" stroke-width="2.5" stroke-linejoin="round"/>`;
     g += pts.map((p,i) => `<circle cx="${x(i)}" cy="${y(p.best)}" r="${i===pts.length-1?5:3.5}" fill="${i===pts.length-1?"var(--accent)":"var(--bar)"}"/>`).join("");
     g += `<text x="${x(0)}" y="${H-8}" text-anchor="${pts.length===1?"middle":"start"}">${fmtDate(pts[0].date)}</text>`;
     if(pts.length > 1) g += `<text x="${x(pts.length-1)}" y="${H-8}" text-anchor="end">${fmtDate(pts[pts.length-1].date)}</text>`;
     const first = pts[0], lastp = pts[pts.length-1], u = unitOf(histEx);
     chart = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Meilleure série par séance">${g}</svg>
-      <div class="meta"><span>Meilleure série : <b class="num">${lastp.best} ${u}</b></span><span>Au départ : <b class="num">${first.best} ${u}</b></span>${lastp.band?`<span>Résistance : <b>${esc(lastp.band)}</b></span>`:""}</div>
-      <p class="muted" style="font-size:.84rem;margin:10px 0 0">Quand tu atteins le haut de la fourchette sur toutes les séries, passe à un élastique plus dur ou à une variante plus difficile.</p>`;
+      <div class="meta"><span>Meilleure série : <b class="num">${lastp.best} ${u}</b></span><span>Au départ : <b class="num">${first.best} ${u}</b></span><span>Niveau : <b>${lastp.lvl+1} · ${esc(EX[histEx].lad[lastp.lvl])}</b></span></div>
+      <p class="muted" style="font-size:.84rem;margin:10px 0 0">Les pointillés marquent un changement de niveau : la courbe redescend, c'est normal. Les répétitions repartent du bas de la fourchette avec un exercice plus dur.</p>`;
   }
   const items = log.slice().reverse().slice(0, 40).map(l => `<div class="card hist-item">
       <span class="t">${esc(S[l.sess].title)}</span>
@@ -547,7 +578,7 @@ function renderGuide(){
       <li><b>Tempo</b><span>3 secondes de descente, 1 seconde de montée.</span></li>
       <li><b>Intensité</b><span>Terminer chaque série avec seulement 1 à 2 répétitions encore réalisables.</span></li>
       <li><b>Récupération</b><span>45 à 90 s entre les séries, davantage si nécessaire pour garder une bonne exécution.</span></li>
-      <li><b>Progression</b><span>Augmenter les répétitions, puis la tension de l'élastique ou la difficulté du mouvement.</span></li>
+      <li><b>Progression</b><span>Double progression, sans allonger la séance : même nombre de séries et même repos. 1) Ajoute des répétitions jusqu'au haut de la fourchette sur toutes les séries. 2) L'appli propose alors le niveau suivant (élastique plus dur ou variante plus difficile) et tu repars du bas de la fourchette.</span></li>
       <li><b>Garde</b><span>En lendemain de garde blanche, dormir plutôt que s'entraîner. Ne pas rattraper les séances manquées.</span></li>
     </ul></div>
     <h3 class="section-h">Progression sur 8 semaines</h3>
