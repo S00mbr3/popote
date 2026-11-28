@@ -6,10 +6,6 @@ Application de batch cooking : chaque semaine, une proposition de plats (viande 
 - `data/sNN.js` : une semaine de recettes par fichier, ajoutée chaque jeudi soir.
 - `manifest.webmanifest`, `sw.js`, `icons/` : installation sur l'écran d'accueil et fonctionnement hors ligne.
 
-## Muscu de l'interne (`muscu/`)
-
-Appli séparée de suivi d'entraînement : 15 min par jour, élastique et poids du corps, priorité pectoraux, biceps et triceps. Séance du jour avec saisie des répétitions, niveaux de difficulté par exercice (double progression à durée constante), minuteur de repos, séance de secours pour les gardes, volume hebdomadaire par muscle, progression sur 8 semaines. Données gardées sur le téléphone (copie de sauvegarde dans Guide › Sauvegarde). Installable sur l'écran d'accueil depuis `…/popote/muscu/`.
-
 Les recettes inspirées de livres sont réécrites et adaptées ; aucun texte de livre n'est reproduit ici.
 
 ## Synchronisation entre appareils (facultatif, Supabase)
