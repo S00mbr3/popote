@@ -2,8 +2,8 @@ BATCH.add({
  "n": 3,
  "dim": "2026-12-13",
  "saison": "hiver",
- "titre": "Mijotés d'hiver : feijoada, navarin et ribollita",
- "intro": "Une semaine de cocottes : feijoada portugaise, navarin d'agneau, ribollita toscane et ragoût libanais. Chowder pour les midis, et un gâteau au yaourt pour le goûter.",
+ "titre": "Mijotés d'hiver, d'ici et d'ailleurs",
+ "intro": "Feijoada portugaise, navarin, ribollita toscane, ragoût libanais, chana masala et pilaf persan : une semaine de cocottes aux quatre coins. Chowder pour les midis, gâteau au yaourt et cookies pour le goûter.",
  "trios": {
   "tous": [
    "s03-feijoada-porc",
@@ -23,7 +23,7 @@ BATCH.add({
   "vegan": [
    "s03-mafe-patate-douce",
    "s03-yakhnet-batata",
-   "s03-plaque-choux-bruxelles"
+   "s03-chana-masala"
   ]
  },
  "recettes": [
@@ -257,7 +257,8 @@ BATCH.add({
    ],
    "servir": "Bien chaud dans des assiettes creuses, avec la salade à côté.",
    "rechauf": "Cocotte à couvert 10 min à feu doux avec un trait d'eau, ou micro-ondes 4 min en remuant à mi-temps.",
-   "astuce": "Le lendemain, retirer à la cuillère la couche de gras figée en surface : le jus n'en est que plus net."
+   "astuce": "Le lendemain, retirer à la cuillère la couche de gras figée en surface : le jus n'en est que plus net.",
+   "cuisine": "française"
   },
   {
    "id": "s03-chowder-cabillaud",
@@ -478,7 +479,8 @@ BATCH.add({
    ],
    "servir": "Bien chaud, lardons croustillants et poivre du moulin au moment de servir.",
    "rechauf": "Casserole à feu doux 6 à 8 min sans faire bouillir, ou micro-ondes 3 min en remuant à mi-temps ; lardons gardés à part et parsemés au dernier moment.",
-   "astuce": "Le haddock fumé se trouve au rayon poissonnerie ou sous vide ; à défaut, tout cabillaud et une pincée de paprika fumé."
+   "astuce": "Le haddock fumé se trouve au rayon poissonnerie ou sous vide ; à défaut, tout cabillaud et une pincée de paprika fumé.",
+   "cuisine": "américaine"
   },
   {
    "id": "s03-feijoada-porc",
@@ -486,7 +488,6 @@ BATCH.add({
    "court": "Feijoada",
    "reg": "viande",
    "ico": "🍲",
-   "src": "Inspiration portugaise",
    "desc": "Le grand mijoté du nord du Portugal en cocotte : porc fondant, haricots et chou qui boivent la sauce au paprika.",
    "base": 6,
    "frigo": 4,
@@ -677,7 +678,8 @@ BATCH.add({
    ],
    "servir": "Riz blanc, quelques gouttes de piri-piri à table pour les grands.",
    "rechauf": "Casserole à couvert 10 min avec un trait d'eau, ou micro-ondes 3 min.",
-   "astuce": "Le chouriço se trouve en épicerie portugaise ; un chorizo doux le remplace bien."
+   "astuce": "Le chouriço se trouve en épicerie portugaise ; un chorizo doux le remplace bien.",
+   "cuisine": "portugaise"
   },
   {
    "id": "s03-ribollita",
@@ -686,7 +688,6 @@ BATCH.add({
    "reg": "vege",
    "type": "soupe",
    "ico": "🥣",
-   "src": "Inspiration toscane",
    "desc": "La soupe paysanne de Toscane, épaisse et meilleure réchauffée, servie sur du pain grillé à l'ail.",
    "base": 6,
    "frigo": 4,
@@ -882,7 +883,8 @@ BATCH.add({
    ],
    "servir": "Sur une tranche de pain grillé à l'ail, parmesan et huile d'olive.",
    "rechauf": "Casserole 5 min ou micro-ondes 3 min, avec un peu d'eau : elle épaissit en refroidissant.",
-   "astuce": "Une croûte de parmesan ajoutée pendant la cuisson donne beaucoup de goût."
+   "astuce": "Une croûte de parmesan ajoutée pendant la cuisson donne beaucoup de goût.",
+   "cuisine": "italienne"
   },
   {
    "id": "s03-mac-cheese-butternut",
@@ -1082,7 +1084,8 @@ BATCH.add({
    ],
    "servir": "Bien gratiné, avec la roquette à côté.",
    "rechauf": "Le soir : au four à 200 °C, 25 min pour le plat entier ou 15 min pour un petit plat, jusqu'à ce que le dessus soit doré et le cœur fumant ; les restes cuits se réchauffent 3 min au micro-ondes avec un trait de lait.",
-   "astuce": "Les pâtes sont volontairement peu cuites : elles finissent de gonfler dans la sauce au four."
+   "astuce": "Les pâtes sont volontairement peu cuites : elles finissent de gonfler dans la sauce au four.",
+   "cuisine": "américaine"
   },
   {
    "id": "s03-pilaf-potimarron",
@@ -1312,7 +1315,8 @@ BATCH.add({
    ],
    "servir": "Tiède ou chaud, feta, grenade et sumac par-dessus, une grosse cuillerée de yaourt à l'ail et la pita chaude.",
    "rechauf": "Micro-ondes 2 à 3 min couvert avec un trait d'eau ; garnitures froides ajoutées après.",
-   "astuce": "Le potimarron se mange avec sa peau, inutile de l'éplucher. Le sumac se trouve au rayon épices du monde ; à défaut, un zeste de citron."
+   "astuce": "Le potimarron se mange avec sa peau, inutile de l'éplucher. Le sumac se trouve au rayon épices du monde ; à défaut, un zeste de citron.",
+   "cuisine": "persane"
   },
   {
    "id": "s03-mafe-patate-douce",
@@ -1320,7 +1324,6 @@ BATCH.add({
    "court": "Mafé",
    "reg": "vegan",
    "ico": "🥜",
-   "src": "Inspiration ouest-africaine",
    "desc": "Sauce tomate liée au beurre de cacahuète, patate douce fondante et haricots rouges : réconfortant et rassasiant.",
    "base": 6,
    "frigo": 5,
@@ -1510,7 +1513,8 @@ BATCH.add({
    ],
    "servir": "Sur le riz, piment et quartier de citron vert à table pour les grands.",
    "rechauf": "Casserole 6 à 8 min avec un trait d'eau (la sauce épaissit au froid), ou micro-ondes 3 min.",
-   "astuce": "Choisir un beurre de cacahuète 100 % cacahuètes, sans sucre ni huile de palme."
+   "astuce": "Choisir un beurre de cacahuète 100 % cacahuètes, sans sucre ni huile de palme.",
+   "cuisine": "ouest-africaine"
   },
   {
    "id": "s03-yakhnet-batata",
@@ -1518,7 +1522,6 @@ BATCH.add({
    "court": "Ragoût libanais",
    "reg": "vegan",
    "ico": "🥔",
-   "src": "Inspiration libanaise",
    "desc": "Un ragoût de cocotte tout simple, ail et coriandre, que les pommes de terre rendent encore meilleur le lendemain.",
    "base": 6,
    "frigo": 5,
@@ -1695,111 +1698,122 @@ BATCH.add({
    ],
    "servir": "Pita, filet d'huile d'olive, piment d'Alep pour les grands.",
    "rechauf": "Casserole ou micro-ondes 3 min avec un peu d'eau.",
-   "astuce": "Les pommes de terre se congèlent mal : ce plat se garde au frigo, pas au congélateur."
+   "astuce": "Les pommes de terre se congèlent mal : ce plat se garde au frigo, pas au congélateur.",
+   "cuisine": "libanaise"
   },
   {
-   "id": "s03-plaque-choux-bruxelles",
-   "nom": "Choux de Bruxelles, pommes de terre et tofu fumé rôtis, sauce moutarde-érable",
-   "court": "Plaque rôtie",
+   "id": "s03-chana-masala",
+   "nom": "Chana masala aux épinards",
+   "court": "Chana masala",
    "reg": "vegan",
-   "ico": "🥔",
-   "desc": "Deux plaques au four, des légumes d'hiver caramélisés et une sauce moutarde-érable en pot à part.",
+   "ico": "🍛",
+   "desc": "Pois chiches mijotés dans une sauce tomate-oignon épicée, épinards et un peu de coco pour l'adoucir.",
    "base": 6,
-   "frigo": 4,
-   "congel": 0,
+   "frigo": 5,
+   "congel": 1,
    "saisons": [
     "automne",
-    "hiver"
+    "hiver",
+    "printemps"
    ],
-   "prot": 18,
+   "prot": 17,
    "boost": {
-    "g": 7,
-    "t": "Ajouter 2 boîtes de flageolets égouttés sur la plaque des choux les 10 dernières minutes.",
+    "g": 6,
+    "t": "Ajouter 2 boîtes de pois chiches en plus et 200 ml d'eau avec les tomates.",
     "ing": [
      {
       "q": 2,
       "u": "boîte",
-      "n": "flageolets (400 g)",
+      "n": "pois chiches (400 g)",
       "r": "con"
      }
     ]
    },
-   "bebe": "Sans le tofu (soja à éviter avant 3 ans) : pommes de terre et choux de Bruxelles bien rôtis, coupés en petits morceaux fondants, prélevés avant la sauce.",
+   "bebe": "Sa part prélevée avant le sel, sans piment (les épices douces lui conviennent) : pois chiches bien écrasés avec les épinards, aucun pois chiche entier.",
    "acc": {
-    "nom": "Mâche",
-    "soir": "Assaisonner d'un peu de sauce moutarde-érable au moment de servir.",
+    "nom": "Pain naan",
+    "soir": "Réchauffer 2 min dans une poêle sèche ou au grille-pain.",
     "m": 3,
     "ing": [
      {
-      "q": 150,
-      "u": "g",
-      "n": "mâche",
-      "r": "leg"
+      "q": 6,
+      "u": "",
+      "n": "pain naan",
+      "r": "fra"
      }
     ]
    },
    "ing": [
     {
-     "q": 800,
-     "u": "g",
-     "n": "choux de Bruxelles",
-     "r": "leg"
+     "q": 4,
+     "u": "boîte",
+     "n": "pois chiches (400 g)",
+     "r": "con"
     },
     {
-     "q": 1000,
+     "q": 450,
      "u": "g",
-     "n": "pomme de terre (chair ferme)",
-     "r": "leg"
-    },
-    {
-     "q": 400,
-     "u": "g",
-     "n": "tofu fumé",
-     "r": "fra"
-    },
-    {
-     "q": 2,
-     "u": "",
-     "n": "oignon rouge",
-     "r": "leg"
+     "n": "épinards hachés surgelés",
+     "r": "sur"
     },
     {
      "q": 3,
+     "u": "",
+     "n": "oignon jaune",
+     "r": "leg"
+    },
+    {
+     "q": 4,
+     "u": "gousse",
+     "n": "ail",
+     "r": "leg"
+    },
+    {
+     "q": 30,
+     "u": "g",
+     "n": "gingembre frais",
+     "r": "leg"
+    },
+    {
+     "q": 2,
+     "u": "boîte",
+     "n": "tomates concassées (400 g)",
+     "r": "con"
+    },
+    {
+     "q": 1,
+     "u": "boîte",
+     "n": "lait de coco (400 ml)",
+     "r": "con"
+    },
+    {
+     "q": 1,
+     "u": "botte",
+     "n": "coriandre",
+     "r": "leg"
+    },
+    {
+     "q": 1,
      "u": "c. à s.",
-     "n": "sirop d'érable",
-     "r": "epi"
+     "n": "garam masala",
+     "r": "pla"
+    },
+    {
+     "q": 2,
+     "u": "c. à c.",
+     "n": "cumin",
+     "r": "pla"
     },
     {
      "q": 1,
      "u": "c. à c.",
-     "n": "paprika fumé",
+     "n": "curcuma",
      "r": "pla"
     },
     {
      "q": 3,
      "u": "c. à s.",
-     "n": "moutarde",
-     "r": "pla",
-     "pl": 1
-    },
-    {
-     "q": 2,
-     "u": "c. à s.",
-     "n": "vinaigre de cidre",
-     "r": "pla",
-     "pl": 1
-    },
-    {
-     "q": 1,
-     "u": "c. à c.",
-     "n": "thym",
-     "r": "pla",
-     "pl": 1
-    },
-    {
-     "q": 5,
-     "u": "c. à s.",
-     "n": "huile d'olive",
+     "n": "huile neutre",
      "r": "pla",
      "pl": 1
     },
@@ -1813,86 +1827,77 @@ BATCH.add({
    ],
    "prep": [
     {
-     "a": "Couper en quartiers",
-     "x": "pommes de terre",
-     "q": 1000,
-     "u": "g",
-     "m": 6
-    },
-    {
-     "a": "Parer, couper en deux",
-     "x": "choux de Bruxelles",
-     "q": 800,
-     "u": "g",
-     "m": 10
-    },
-    {
-     "a": "Couper en quartiers",
-     "x": "oignons rouges",
-     "q": 2,
+     "a": "Émincer",
+     "x": "oignons",
+     "q": 3,
      "u": "",
+     "m": 5
+    },
+    {
+     "a": "Hacher",
+     "x": "ail",
+     "q": 4,
+     "u": "gousse",
      "m": 2
     },
     {
-     "a": "Couper en dés",
-     "x": "tofu fumé",
-     "q": 400,
+     "a": "Râper",
+     "x": "gingembre",
+     "q": 30,
      "u": "g",
-     "m": 3
+     "m": 2
+    },
+    {
+     "a": "Rincer, égoutter",
+     "x": "pois chiches",
+     "q": 4,
+     "u": "boîte",
+     "m": 2
+    },
+    {
+     "a": "Ciseler",
+     "x": "coriandre",
+     "q": 1,
+     "u": "botte",
+     "m": 2
     }
    ],
    "etapes": [
     {
-     "t": "Mélanger les pommes de terre avec 2 c. à s. d'huile, le thym, le paprika et du sel ; étaler sur une plaque.",
-     "m": 4,
+     "t": "Dans une cocotte, faire dorer les oignons dans l'huile à feu moyen, en remuant.",
+     "m": 10,
      "a": 1,
-     "p": "plan"
+     "p": "feu"
     },
     {
-     "t": "Rôtir les pommes de terre.",
+     "t": "Ajouter l'ail, le gingembre et les épices, remuer 1 min jusqu'à ce que ça embaume.",
+     "m": 2,
+     "a": 1,
+     "p": "feu"
+    },
+    {
+     "t": "Ajouter les tomates, les pois chiches et 300 ml d'eau, saler légèrement ; mijoter à couvert.",
      "m": 20,
      "a": 0,
-     "p": "four",
-     "T": 200
+     "p": "feu"
     },
     {
-     "t": "Mélanger les choux de Bruxelles, les oignons et le tofu avec 3 c. à s. d'huile et du sel ; étaler sur une seconde plaque, choux face coupée dessous.",
-     "m": 4,
-     "a": 1,
-     "p": "plan",
-     "d": []
-    },
-    {
-     "t": "Enfourner la seconde plaque, retourner les pommes de terre et rôtir le tout jusqu'à ce que les choux soient dorés et tendres.",
-     "m": 25,
+     "t": "Ajouter les épinards surgelés et le lait de coco ; cuire à découvert jusqu'à ce que les épinards soient fondus et la sauce nappante.",
+     "m": 10,
      "a": 0,
-     "p": "four",
-     "T": 200,
-     "d": [
-      1,
-      2
-     ]
+     "p": "feu"
     },
     {
-     "t": "Fouetter la moutarde, le sirop d'érable, le vinaigre et 2 c. à s. d'eau ; garder en pot à part.",
+     "t": "Écraser une partie des pois chiches au dos de la cuillère, rectifier et ajouter la coriandre.",
      "m": 2,
      "a": 1,
-     "p": "plan",
-     "d": []
-    },
-    {
-     "t": "Réunir le contenu des deux plaques et mettre en boîtes.",
-     "m": 2,
-     "a": 1,
-     "p": "plan",
-     "d": [
-      3
-     ]
+     "p": "feu"
     }
    ],
-   "servir": "Tiède ou chaud, arrosé de sauce moutarde-érable, la mâche à côté.",
-   "rechauf": "Au four 10 min à 200 °C ou à la poêle 6 min pour retrouver le rôti ; le micro-ondes marche mais ramollit.",
-   "astuce": "Poser les choux face coupée contre la plaque : ils caramélisent au lieu de cuire à la vapeur."
+   "servir": "Avec le naan chaud, coriandre et piment vert ou huile pimentée pour les grands.",
+   "rechauf": "Casserole 5 min ou micro-ondes 3 min, avec un trait d'eau.",
+   "astuce": "Faute de garam masala, un curry doux fait l'affaire ; écraser quelques pois chiches épaissit la sauce sans crème.",
+   "cuisine": "indienne"
   },
   {
    "id": "s03-crackers-graines",
@@ -2250,7 +2255,121 @@ BATCH.add({
    ],
    "servir": "Une part au goûter ou au petit-déjeuner, avec un yaourt.",
    "rechauf": "Se garde 4 jours sous cloche ; les parts se congèlent une à une.",
-   "astuce": "Le pot de yaourt vide sert de mesure : 2 pots de sucre, 3 de farine, un demi d'huile."
+   "astuce": "Le pot de yaourt vide sert de mesure : 2 pots de sucre, 3 de farine, un demi d'huile.",
+   "cuisine": "française"
+  },
+  {
+   "id": "s03-cookies-avoine-chocolat",
+   "nom": "Cookies moelleux aux flocons d'avoine et pépites de chocolat",
+   "court": "Cookies avoine",
+   "reg": "vege",
+   "type": "gateau",
+   "ico": "🍪",
+   "cuisine": "américaine",
+   "desc": "Seize cookies en un saladier et douze minutes de four : la boîte du quatre-heures pour la semaine.",
+   "base": 16,
+   "frigo": 7,
+   "congel": 1,
+   "saisons": [
+    "printemps",
+    "ete",
+    "automne",
+    "hiver"
+   ],
+   "prot": 3,
+   "boost": {
+    "g": 5,
+    "t": "Remplacer 50 g de farine par 50 g de protéine en poudre vanille.",
+    "ing": [
+     {
+      "q": 50,
+      "u": "g",
+      "n": "protéine en poudre (whey vanille)",
+      "r": "epi"
+     }
+    ]
+   },
+   "bebe": "Un demi-cookie émietté ; pépites de chocolat en petite quantité.",
+   "ing": [
+    {
+     "q": 125,
+     "u": "g",
+     "n": "beurre doux",
+     "r": "cre"
+    },
+    {
+     "q": 1,
+     "u": "",
+     "n": "œuf",
+     "r": "cre"
+    },
+    {
+     "q": 120,
+     "u": "g",
+     "n": "flocons d'avoine",
+     "r": "epi"
+    },
+    {
+     "q": 120,
+     "u": "g",
+     "n": "pépites de chocolat noir",
+     "r": "epi"
+    },
+    {
+     "q": 1,
+     "u": "c. à c.",
+     "n": "levure chimique",
+     "r": "epi"
+    },
+    {
+     "q": 150,
+     "u": "g",
+     "n": "farine",
+     "r": "pla",
+     "pl": 1
+    },
+    {
+     "q": 110,
+     "u": "g",
+     "n": "sucre",
+     "r": "pla",
+     "pl": 1
+    },
+    {
+     "q": 0,
+     "u": "",
+     "n": "sel, poivre",
+     "r": "pla",
+     "pl": 1
+    }
+   ],
+   "prep": [
+    {
+     "a": "Faire fondre",
+     "x": "beurre",
+     "q": 125,
+     "u": "g",
+     "m": 2
+    }
+   ],
+   "etapes": [
+    {
+     "t": "Mélanger beurre fondu, sucre et œuf, puis farine, levure, flocons, une pincée de sel et les pépites. Former 16 boules sur deux plaques couvertes de papier cuisson, en les espaçant.",
+     "m": 10,
+     "a": 1,
+     "p": "plan"
+    },
+    {
+     "t": "Cuire jusqu'à ce que les bords dorent ; le centre doit rester tendre, ils durcissent en refroidissant.",
+     "m": 12,
+     "a": 0,
+     "p": "four",
+     "T": 180
+    }
+   ],
+   "servir": "Un ou deux cookies avec un fruit ou un verre de lait.",
+   "rechauf": "Une semaine dans une boîte en métal ; se congèlent crus en boules, à cuire directement.",
+   "astuce": "Pour des cookies plus moelleux, sortir les plaques quand le centre semble encore un peu cru."
   }
  ]
 });
