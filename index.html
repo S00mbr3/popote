@@ -401,7 +401,7 @@ var sync=(function(){
   /* Supabase (facultatif, hors Claude) : une ligne par document dans la table popote_state,
      lue toutes les 20 s et au retour sur l'appli, écrite par l'API REST avec la clé publique. */
   function supaDb(cfg){
-    var base=cfg.url.replace(/\/+$/,"")+"/rest/v1/popote_state",H={apikey:cfg.key,Authorization:"Bearer "+cfg.key,"Content-Type":"application/json"};
+    var base=cfg.url.replace(/\/+$/,"")+"/rest/v1/popote_state",H={apikey:cfg.key,"Content-Type":"application/json"};if(/^eyJ/.test(cfg.key))H.Authorization="Bearer "+cfg.key;
     return{doc:function(path){
       var id=cfg.foyer+"/"+path,inflight=0;
       return{
@@ -807,9 +807,9 @@ function supaHTML(){
   if(sync.mode()==="claude")return '<h2 style="margin-top:22px">Synchronisation</h2>'+st;
   var c=LS.get("supa",null)||{};
   return '<h2 style="margin-top:22px">Synchronisation Supabase <small style="font-weight:400">facultatif</small></h2>'+st+
-  '<p class="lede">Pour retrouver sélection, courses cochées et notes sur plusieurs téléphones. Un projet Supabase gratuit suffit : voir le README du dépôt pour la table à créer.</p>'+
+  '<p class="lede">Pour retrouver sélection, courses cochées et notes sur plusieurs téléphones. Un projet Supabase gratuit suffit.</p>'+
   '<div class="set col"><label>URL du projet<small>https://xxxx.supabase.co</small></label><input type="url" id="supaUrl" value="'+esc(c.url||"")+'" placeholder="https://xxxx.supabase.co" autocomplete="off"></div>'+
-  '<div class="set col"><label>Clé publique (anon)<small>Project Settings › API</small></label><input type="text" id="supaKey" value="'+esc(c.key||"")+'" autocomplete="off" spellcheck="false"></div>'+
+  '<div class="set col"><label>Clé publique<small>commence par sb_publishable_ (ou eyJ…)</small></label><input type="text" id="supaKey" value="'+esc(c.key||"")+'" autocomplete="off" spellcheck="false"></div>'+
   '<div class="set col"><label>Code du foyer<small>le même sur chaque appareil, difficile à deviner</small></label><input type="text" id="supaFoyer" value="'+esc(c.foyer||("popote-"+Math.random().toString(36).slice(2,10)))+'" autocomplete="off" spellcheck="false"></div>'+
   '<div class="sactions"><button class="btn" type="button" data-act="supasave">Activer</button>'+(c.url?'<button class="btn ghost" type="button" data-act="supalink">Copier le lien pour un autre appareil</button><button class="btn ghost" type="button" data-act="supaoff">Désactiver</button>':'')+'</div>';
 }
