@@ -406,15 +406,15 @@ var sync=(function(){
       var id=cfg.foyer+"/"+path,inflight=0;
       return{
         set:function(data){inflight++;return fetch(base,{method:"POST",headers:Object.assign({Prefer:"resolution=merge-duplicates,return=minimal"},H),body:JSON.stringify({id:id,data:data,updated_at:new Date().toISOString()})})
-          .then(function(r){inflight--;setStat(r.ok?"ok":"err");if(!r.ok)throw new Error(r.status)},function(e){inflight--;setStat("err");throw e})},
+          .then(function(r){inflight--;if(r.ok){setStat("ok");return}return r.text().then(function(t){setStat("err","écriture "+r.status+" "+t.slice(0,160));throw new Error(r.status)})},function(e){inflight--;setStat("err","réseau : "+(e&&e.message||e));throw e})},
         onSnapshot:function(cb){
-          function poll(){if(document.hidden)return;fetch(base+"?select=data&id=eq."+encodeURIComponent(id),{headers:H}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
-            .then(function(rows){setStat("ok");var d=rows&&rows[0]?rows[0].data:null;cb({exists:!!d,data:function(){return d},metadata:{hasPendingWrites:inflight>0}})},function(){setStat("err")})}
+          function poll(){if(document.hidden)return;fetch(base+"?select=data&id=eq."+encodeURIComponent(id),{headers:H}).then(function(r){if(!r.ok)return r.text().then(function(t){throw new Error("lecture "+r.status+" "+t.slice(0,160))});return r.json()})
+            .then(function(rows){setStat("ok");var d=rows&&rows[0]?rows[0].data:null;cb({exists:!!d,data:function(){return d},metadata:{hasPendingWrites:inflight>0}})},function(e){setStat("err",e&&e.message||"réseau")})}
           poll();setInterval(poll,20000);document.addEventListener("visibilitychange",function(){if(!document.hidden)poll()});
         }}}}
   }
-  var stat="";function setStat(x){stat=x}
-  function status(){return mode==="supabase"?(stat==="err"?"Supabase : erreur de connexion":stat==="ok"?"Supabase : synchronisé":"Supabase : connexion…"):mode==="claude"?"Synchronisé par Claude":"Non synchronisé (cet appareil seulement)"}
+  var stat="",statMsg="";function setStat(x,m){stat=x;if(m)statMsg=m;else if(x==="ok")statMsg=""}
+  function status(){return mode==="supabase"?(stat==="err"?"Supabase : erreur ("+statMsg+")":stat==="ok"?"Supabase : synchronisé":"Supabase : connexion…"):mode==="claude"?"Synchronisé par Claude":"Non synchronisé (cet appareil seulement)"}
   function start(){
     try{var m=location.hash.match(/^#supa=(.+)$/);if(m){var c=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));if(c.url&&c.key&&c.foyer)LS.set("supa",{url:c.url,key:c.key,foyer:c.foyer});history.replaceState(null,"",location.pathname+location.search)}}catch(e){}
     var cfg=LS.get("supa",null);
