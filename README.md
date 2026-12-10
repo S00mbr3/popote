@@ -25,6 +25,7 @@ alter table popote_state enable row level security;
 create policy "popote lecture" on popote_state for select to anon using (true);
 create policy "popote ajout"   on popote_state for insert to anon with check (true);
 create policy "popote maj"     on popote_state for update to anon using (true) with check (true);
+grant select, insert, update on popote_state to anon;
 ```
 
 3. Dans l'appli : **Réglages › Synchronisation Supabase**, coller l'URL du projet et la clé publique `anon` (Project Settings › API), garder ou choisir un code du foyer, puis **Activer**.
