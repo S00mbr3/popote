@@ -465,8 +465,9 @@ function qty(q,u,buy){
   if(!u)return s;
   return s+" "+(num>1.01&&PLU[u]?PLU[u]:u);
 }
-function f(r){return r.type==="petitdej"?1:S.port/r.base}
-function isPD(r){return r.type==="petitdej"}
+function f(r){return isPD(r)?1:S.port/r.base}
+function isPD(r){return r.type==="petitdej"||r.type==="gateau"}
+function isG(r){return r.type==="gateau"}
 function platsSel(){return sel.filter(function(id){return R[id]&&!isPD(R[id])})}
 /* Recette « effective » : si l'accompagnement se prépare le dimanche, sa mise en place et ses étapes s'ajoutent. */
 function eff(r){
@@ -589,7 +590,7 @@ function tileStyle(r){return "background:"+regOf(r).g}
 function cardHTML(r){
   var on=sel.indexOf(r.id)>=0;
   return '<article class="card'+(on?" on":"")+'" data-open="'+r.id+'"><div class="tile" style="'+tileStyle(r)+'"><span class="rtag">'+esc(regOf(r).l)+'</span><span class="e">'+esc(r.ico)+'</span></div>'+
-    '<div class="cbody"><h3>'+esc(r.nom)+'</h3>'+(r.src?'<p class="src">'+esc(r.src)+'</p>':'')+'<p>'+esc(r.desc)+'</p>'+(r.acc&&S.acc?'<p class="acc">Avec : '+esc(r.acc.nom.toLowerCase())+'</p>':'')+'<div class="mline">'+noteTag(r)+(isPD(r)?'<span class="pill pd">Petit-déj · '+r.base+' parts</span>':'')+(isSoup(r)?'<span class="pill soup">Soupe</span>':'')+(S.enfant&&ageM()!=null&&ageM()<36&&/tofu|tempeh/.test(norm(ingsOf(r).map(function(i){return i.n}).join(" ")))?'<span class="pill">Enfant : sans tofu</span>':'')+(isK(r)?'<span class="pill kam">Kamado</span>':'')+(isA(r)?'<span class="pill af">Air fryer</span>':'')+(isProt(r)?'<span class="pill prot">Protéiné</span>':'')+'<span>'+dur(activeOf(r))+' actif'+(r.prot?' · '+protOf(r)+' g prot.':'')+' · frigo '+r.frigo+' j'+(r.congel?' · se congèle':'')+'</span></div></div>'+
+    '<div class="cbody"><h3>'+esc(r.nom)+'</h3>'+(r.src?'<p class="src">'+esc(r.src)+'</p>':'')+'<p>'+esc(r.desc)+'</p>'+(r.acc&&S.acc?'<p class="acc">Avec : '+esc(r.acc.nom.toLowerCase())+'</p>':'')+'<div class="mline">'+noteTag(r)+(isPD(r)?'<span class="pill pd">'+(isG(r)?'Gâteau':'Petit-déj')+' · '+r.base+' parts</span>':'')+(isSoup(r)?'<span class="pill soup">Soupe</span>':'')+(S.enfant&&ageM()!=null&&ageM()<36&&/tofu|tempeh/.test(norm(ingsOf(r).map(function(i){return i.n}).join(" ")))?'<span class="pill">Enfant : sans tofu</span>':'')+(isK(r)?'<span class="pill kam">Kamado</span>':'')+(isA(r)?'<span class="pill af">Air fryer</span>':'')+(isProt(r)?'<span class="pill prot">Protéiné</span>':'')+'<span>'+dur(activeOf(r))+' actif'+(r.prot?' · '+protOf(r)+' g prot.':'')+' · frigo '+r.frigo+' j'+(r.congel?' · se congèle':'')+'</span></div></div>'+
     '<div class="cfoot"><button class="tog" type="button" data-tog="'+r.id+'" aria-pressed="'+on+'">'+(on?"✓ Dans ma semaine":"+ Ajouter à ma semaine")+'</button></div></article>';
 }
 function soupChip(){return '<button type="button" class="chip" data-soup="1" aria-pressed="'+soupOnly+'"><span class="dot" style="background:#d08a2e"></span>Soupes & bouillons</button>'}
@@ -620,7 +621,7 @@ function renderSemaine(){
   var pds=(w.recettes||[]).filter(function(r){return vis(r)&&isPD(r)&&okReg(r,reg)});
   h+='<h3 class="section-h">Toutes les propositions <span style="color:var(--soft);font-family:var(--body);font-size:.9rem;font-weight:500">('+list.length+')</span></h3>';
   h+=list.length?'<div class="grid">'+list.map(cardHTML).join("")+'</div>':'<div class="empty">Rien dans ce régime cette semaine.</div>';
-  if(pds.length)h+='<h3 class="section-h">Petits-déjeuners <span style="color:var(--soft);font-family:var(--body);font-size:.9rem;font-weight:500">à préparer d\'avance</span></h3><div class="grid">'+pds.map(cardHTML).join("")+'</div>';
+  if(pds.length)h+='<h3 class="section-h">Petits-déjeuners et gâteaux <span style="color:var(--soft);font-family:var(--body);font-size:.9rem;font-weight:500">à préparer d\'avance</span></h3><div class="grid">'+pds.map(cardHTML).join("")+'</div>';
   el.innerHTML=h;
 }
 
@@ -659,7 +660,7 @@ function renderRecettes(){
   var h='<h2 class="title">Toutes les recettes</h2><p class="lede">'+ALL.length+' recettes, '+BATCH.weeks.length+' semaine'+(BATCH.weeks.length>1?"s":"")+'. Ajoute-en à ta semaine : la liste de courses suit.</p>';
   h+='<div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--soft)"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="iq" type="search" placeholder="Plat, ingrédient (poireau, coco…)" value="'+esc(iq)+'" autocomplete="off"></div>';
   h+='<div class="chips">'+regChips(g,"data-ireg")+protChip()+soupChip()+'<button type="button" class="chip" data-fav="1" aria-pressed="'+favOnly+'">★ Favoris</button><button type="button" class="chip" data-notef="good" aria-pressed="'+(noteF==="good")+'">À refaire</button><button type="button" class="chip" data-notef="bad" aria-pressed="'+(noteF==="bad")+'">À ne pas refaire</button><button type="button" class="chip" data-sort="1" aria-pressed="false">Tri : '+(isort==="az"?"A → Z":"récentes")+'</button></div>';
-  h+='<div class="chips"><button type="button" class="chip" data-sais="cur" aria-pressed="'+(isais==="cur")+'">De saison ('+esc(saisLabel(curSaison()).toLowerCase())+')</button>'+SAIS.map(function(z){return '<button type="button" class="chip" data-sais="'+z[0]+'" aria-pressed="'+(isais===z[0])+'">'+z[1]+'</button>'}).join("")+'<button type="button" class="chip" data-sais="all" aria-pressed="'+(isais==="all")+'">Toute l\'année</button>'+(S.kamado?'<button type="button" class="chip" data-kam="1" aria-pressed="'+kamOnly+'">Kamado</button>':'')+(S.airfryer?'<button type="button" class="chip" data-af="1" aria-pressed="'+afOnly+'">Air fryer</button>':'')+(S.petitdej?'<button type="button" class="chip" data-pdf="1" aria-pressed="'+pdOnly+'">Petits-déj</button>':'')+'</div>';
+  h+='<div class="chips"><button type="button" class="chip" data-sais="cur" aria-pressed="'+(isais==="cur")+'">De saison ('+esc(saisLabel(curSaison()).toLowerCase())+')</button>'+SAIS.map(function(z){return '<button type="button" class="chip" data-sais="'+z[0]+'" aria-pressed="'+(isais===z[0])+'">'+z[1]+'</button>'}).join("")+'<button type="button" class="chip" data-sais="all" aria-pressed="'+(isais==="all")+'">Toute l\'année</button>'+(S.kamado?'<button type="button" class="chip" data-kam="1" aria-pressed="'+kamOnly+'">Kamado</button>':'')+(S.airfryer?'<button type="button" class="chip" data-af="1" aria-pressed="'+afOnly+'">Air fryer</button>':'')+(S.petitdej?'<button type="button" class="chip" data-pdf="1" aria-pressed="'+pdOnly+'">Petits-déj et gâteaux</button>':'')+'</div>';
   if(!list.length)h+='<div class="empty"><div class="e">🔎</div><b>Aucune recette</b>Essaie un autre mot ou retire un filtre.</div>';
   else{
     var cur=null;h+='<ul class="list">';
@@ -758,7 +759,7 @@ function renderCuisine(){
   var frozenRecs=[];M.slots.forEach(function(s){if(s.frozen&&frozenRecs.indexOf(s.p.r)<0)frozenRecs.push(s.p.r)});
   h+='<p class="note">Besoin : <b>'+String(M.need).replace(".",",")+' portions</b> ('+S.soirs+' soirs, '+S.midis+' midis, '+S.pers+' pers.'+(M.cf?' + l\'enfant, environ '+(M.cf===0.25?"¼":M.cf===0.5?"½":"¾")+' de portion':'')+') · cuisiné : <b>'+M.have+'</b>.</p>';
   var pdSel=sel.map(function(id){return R[id]}).filter(function(r){return r&&isPD(r)});
-  if(pdSel.length)h+='<p class="note">Petits-déjeuners : '+pdSel.map(function(r){return '<b>'+esc(r.court)+'</b> ('+r.base+' parts, '+(r.frigo>=14?"bocal "+Math.round(r.frigo/7)+" semaines":"frigo "+r.frigo+" j")+')'}).join(", ")+'.</p>';
+  if(pdSel.length)h+='<p class="note">Petits-déj et gâteaux : '+pdSel.map(function(r){return '<b>'+esc(r.court)+'</b> ('+r.base+' parts, '+(r.frigo>=14?"bocal "+Math.round(r.frigo/7)+" semaines":"frigo "+r.frigo+" j")+')'}).join(", ")+'.</p>';
   if(frozenRecs.length)h+='<div class="callout">Dès dimanche, congeler les portions de '+frozenRecs.map(function(r){return "<b>"+esc(r.court)+"</b>"}).join(", ")+' prévues en fin de semaine (au-delà de leur durée au frigo), et les sortir au frigo la veille.</div>';
   if(M.have<M.need)h+='<div class="callout">Il manque '+(M.need-M.have)+' portions : augmente les portions par plat dans les réglages, ou ajoute un 4ᵉ plat.</div>';
   else if(lefts.length)h+='<p class="note">En plus : '+lefts.map(function(p){return esc(p.r.court)+" ("+frac(p.left)+" portion"+(p.left>1?"s":"")+")"}).join(", ")+(lefts.some(function(p){return p.r.congel})?" — direction le congélateur.":".")+'</p>';
@@ -790,7 +791,7 @@ function showSheet(h,id){$("sheetIn").innerHTML='<div class="grab"></div>'+h;she
 function closeSheet(){$("sheet").classList.remove("open");$("shade").classList.remove("open");document.body.classList.remove("lock");sheetId=null}
 
 /* ---------- Réglages ---------- */
-var SETS=[["pers","Personnes",1,6,"par repas"],["port","Portions par plat",2,12,"quantités recalculées"],["soirs","Soirs à couvrir",0,7,"du lundi au…"],["midis","Midis à couvrir",0,7,"du lundi au…"],["cooks","En cuisine",1,2,"cuisiniers en même temps"],["feux","Feux",2,6,"plaques disponibles"],["oven","Four",1,2,"plats en même temps"],["acc","Accompagnements",0,1,"riz, salade… dans les courses"],["sport","Version sportive",0,1,"plus de protéines dans chaque plat"],["kamado","Kamado / barbecue",0,1,"recettes de cuisson lente au kamado"],["airfryer","Air fryer",0,1,"recettes et réchauffage à l'air fryer"],["enfant","Enfant à table",0,1,"conseils d'adaptation par recette"],["petitdej","Petits-déjeuners",0,1,"2 recettes à préparer d'avance chaque semaine"]];
+var SETS=[["pers","Personnes",1,6,"par repas"],["port","Portions par plat",2,12,"quantités recalculées"],["soirs","Soirs à couvrir",0,7,"du lundi au…"],["midis","Midis à couvrir",0,7,"du lundi au…"],["cooks","En cuisine",1,2,"cuisiniers en même temps"],["feux","Feux",2,6,"plaques disponibles"],["oven","Four",1,2,"plats en même temps"],["acc","Accompagnements",0,1,"riz, salade… dans les courses"],["sport","Version sportive",0,1,"plus de protéines dans chaque plat"],["kamado","Kamado / barbecue",0,1,"recettes de cuisson lente au kamado"],["airfryer","Air fryer",0,1,"recettes et réchauffage à l'air fryer"],["enfant","Enfant à table",0,1,"conseils d'adaptation par recette"],["petitdej","Petits-déj et gâteaux",0,1,"2 petits-déj et 1 gâteau facile chaque semaine"]];
 function outv(k){return k==="acc"||k==="sport"||k==="kamado"||k==="airfryer"||k==="enfant"||k==="petitdej"?(S[k]?"oui":"non"):S[k]}
 function openSettings(){
   var h='<div class="sbody" style="padding-top:18px"><h2>Réglages</h2><p class="lede">Ils s\'appliquent aux quantités, à la liste de courses et au plan.</p><div style="margin-top:10px">'+
