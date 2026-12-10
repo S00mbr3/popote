@@ -325,17 +325,18 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 var LS={get:function(k,d){try{var v=localStorage.getItem("bdd_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
         set:function(k,v){try{localStorage.setItem("bdd_"+k,JSON.stringify(v))}catch(e){}}};
 
-var DEF={pers:2,port:6,soirs:5,midis:3,start:"10:00",cooks:1,oven:2,feux:4,acc:1,sport:0,kamado:1,airfryer:1,saison:"auto",enfant:1,naissance:"2025-08",petitdej:1,gouter:1};
+var DEF={pers:2,port:6,soirs:5,midis:3,start:"10:00",cooks:1,oven:2,feux:4,acc:1,sport:0,kamado:1,airfryer:1,saison:"auto",enfant:1,naissance:"2025-08",petitdej:1,gouter:1,sousvide:0};
 var S=Object.assign({},DEF,LS.get("set",{}));
 var sel=LS.get("sel",[]), reg=LS.get("reg","tous"), fav=LS.get("fav",{}), chk=LS.get("chk",{}), extra=LS.get("extra",[]), done=LS.get("done",{}), notes=LS.get("notes",{});
 var view=LS.get("view","semaine"), weekN=0, iq="", ireg=null, favOnly=false, noteF="", isort="date", protOnly=LS.get("prot",false);
-var PROT=30, isais="cur", kamOnly=false, afOnly=false, pdOnly=false, soupOnly=LS.get("soup",false);
+var PROT=30, isais="cur", kamOnly=false, afOnly=false, svOnly=false, pdOnly=false, soupOnly=LS.get("soup",false);
 var SAIS=[["printemps","Printemps"],["ete","Été"],["automne","Automne"],["hiver","Hiver"]];
 function curSaisonAuto(){var m=new Date().getMonth()+1;return m>=3&&m<=5?"printemps":m<=8&&m>=6?"ete":m>=9&&m<=11?"automne":"hiver"}
 function curSaison(){if(S.saison&&S.saison!=="auto")return S.saison;var m=new Date().getMonth()+1;return m>=3&&m<=5?"printemps":m<=8&&m>=6?"ete":m>=9&&m<=11?"automne":"hiver"}
 function saisLabel(k){var x=SAIS.filter(function(z){return z[0]===k})[0];return x?x[1]:""}
 function isK(r){return !!(r.kamado||r.etapes.some(function(e){return e.p==="kamado"}))}
 function isA(r){return r.etapes.some(function(e){return e.p==="airfryer"})}
+function isSV(r){return r.etapes.some(function(e){return e.p==="sousvide"})}
 /* ---------- Enfant : âge calculé depuis le mois de naissance, conseils par recette ---------- */
 function ageM(){var p=String(S.naissance||"").split("-"),y=+p[0],m=+p[1];if(!y||!m)return null;var d=new Date();return Math.max(0,(d.getFullYear()-y)*12+(d.getMonth()+1-m))}
 function ageTxt(){var a=ageM();if(a==null)return"";return a<24?a+" mois":Math.floor(a/12)+" ans"+(a%12&&a<72?" ½".slice(0,a%12>=6?2:0):"")}
@@ -358,7 +359,7 @@ function childTips(r){
   return t;
 }
 function isSoup(r){return r.type==="soupe"}
-function vis(r){return (S.kamado||!isK(r))&&(S.airfryer||!isA(r))&&(S.petitdej||r.type!=="petitdej")&&(S.gouter||!isG(r))}
+function vis(r){return (S.kamado||!isK(r))&&(S.airfryer||!isA(r))&&(S.petitdej||r.type!=="petitdej")&&(S.gouter||!isG(r))&&(S.sousvide||!isSV(r))}
 
 var REG={
   viande:{l:"Viande",c:"#b4532a",g:"linear-gradient(135deg,#fbe1d1,#eba27e)"},
@@ -529,6 +530,11 @@ function plan(ids){
     add({id:"kam:on",kind:"kam",t:"Allumer le kamado : charbon, déflecteur pour la chaleur indirecte, copeaux de fumage.",m:5,a:1,p:"plan",deps:[]});
     add({id:"kam:heat",kind:"kam",t:"Laisser monter puis stabiliser le kamado à "+kt+" °C (aérations presque fermées).",m:35,a:0,p:"plan",deps:["kam:on"]});
     ks.forEach(function(n){n.deps.push("kam:heat")});}
+  var svs=order.filter(function(n){return n.p==="sousvide"});
+  if(svs.length){var st=svs[0].T;
+    add({id:"sv:on",kind:"sv",t:"Remplir le bac d'eau chaude du robinet, fixer le thermoplongeur et le régler à "+st+" °C.",m:3,a:1,p:"plan",deps:[]});
+    add({id:"sv:heat",kind:"sv",t:"Laisser le bain monter à "+st+" °C (couvrir le bac pour aller plus vite).",m:20,a:0,p:"plan",deps:["sv:on"]});
+    svs.forEach(function(n){n.deps.push("sv:heat")});}
   order.forEach(function(n){n.deps.forEach(function(d){if(nodes[d])nodes[d].succ.push(n)})});
   var pr={};function P(n){if(pr[n.id]!=null)return pr[n.id];var mx=0;n.succ.forEach(function(s){mx=Math.max(mx,P(s))});return pr[n.id]=n.m+mx}
   order.forEach(P);
@@ -546,6 +552,7 @@ function plan(ids){
       if(n.p==="four"&&!ovenOK(n))return;
       if(n.p==="kamado"&&!kamOK(n))return;
       if(n.p==="airfryer"&&run.some(function(x){return x.n.p==="airfryer"}))return;
+      if(n.p==="sousvide"&&run.some(function(x){return x.n.p==="sousvide"&&Math.abs(x.n.T-n.T)>1}))return;
       started[n.id]=1;var e={n:n,s:t,e:t+n.m};run.push(e);out.push(e);if(n.a)busy++;
     });
     if(!run.length)break;
@@ -590,7 +597,7 @@ function tileStyle(r){return "background:"+regOf(r).g}
 function cardHTML(r){
   var on=sel.indexOf(r.id)>=0;
   return '<article class="card'+(on?" on":"")+'" data-open="'+r.id+'"><div class="tile" style="'+tileStyle(r)+'"><span class="rtag">'+esc(regOf(r).l)+'</span><span class="e">'+esc(r.ico)+'</span></div>'+
-    '<div class="cbody"><h3>'+esc(r.nom)+'</h3>'+(r.src||r.cuisine?'<p class="src">'+esc(r.src||('Cuisine '+r.cuisine))+'</p>':'')+'<p>'+esc(r.desc)+'</p>'+(r.acc&&S.acc?'<p class="acc">Avec : '+esc(r.acc.nom.toLowerCase())+'</p>':'')+'<div class="mline">'+noteTag(r)+(isPD(r)?'<span class="pill pd">'+(isG(r)?'Goûter':'Petit-déj')+' · '+r.base+' parts</span>':'')+(isSoup(r)?'<span class="pill soup">Soupe</span>':'')+(S.enfant&&ageM()!=null&&ageM()<36&&/tofu|tempeh/.test(norm(ingsOf(r).map(function(i){return i.n}).join(" ")))?'<span class="pill">Enfant : sans tofu</span>':'')+(isK(r)?'<span class="pill kam">Kamado</span>':'')+(isA(r)?'<span class="pill af">Air fryer</span>':'')+(isProt(r)?'<span class="pill prot">Protéiné</span>':'')+'<span>'+dur(activeOf(r))+' actif'+(r.prot?' · '+protOf(r)+' g prot.':'')+' · frigo '+r.frigo+' j'+(r.congel?' · se congèle':'')+'</span></div></div>'+
+    '<div class="cbody"><h3>'+esc(r.nom)+'</h3>'+(r.src||r.cuisine?'<p class="src">'+esc(r.src||('Cuisine '+r.cuisine))+'</p>':'')+'<p>'+esc(r.desc)+'</p>'+(r.acc&&S.acc?'<p class="acc">Avec : '+esc(r.acc.nom.toLowerCase())+'</p>':'')+'<div class="mline">'+noteTag(r)+(isPD(r)?'<span class="pill pd">'+(isG(r)?'Goûter':'Petit-déj')+' · '+r.base+' parts</span>':'')+(isSoup(r)?'<span class="pill soup">Soupe</span>':'')+(S.enfant&&ageM()!=null&&ageM()<36&&/tofu|tempeh/.test(norm(ingsOf(r).map(function(i){return i.n}).join(" ")))?'<span class="pill">Enfant : sans tofu</span>':'')+(isK(r)?'<span class="pill kam">Kamado</span>':'')+(isA(r)?'<span class="pill af">Air fryer</span>':'')+(isSV(r)?'<span class="pill af">Sous vide</span>':'')+(isProt(r)?'<span class="pill prot">Protéiné</span>':'')+'<span>'+dur(activeOf(r))+' actif'+(r.prot?' · '+protOf(r)+' g prot.':'')+' · frigo '+r.frigo+' j'+(r.congel?' · se congèle':'')+'</span></div></div>'+
     '<div class="cfoot"><button class="tog" type="button" data-tog="'+r.id+'" aria-pressed="'+on+'">'+(on?"✓ Dans ma semaine":"+ Ajouter à ma semaine")+'</button></div></article>';
 }
 function soupChip(){return '<button type="button" class="chip" data-soup="1" aria-pressed="'+soupOnly+'"><span class="dot" style="background:#d08a2e"></span>Soupes & bouillons</button>'}
@@ -653,7 +660,7 @@ function renderRecettes(){
   var list=ALL.filter(function(r){
     if(!okReg(r,g))return false;if(favOnly&&!fav[r.id])return false;
     if(protOnly&&!isProt(r))return false;
-    if(!vis(r))return false;if(kamOnly&&!isK(r))return false;if(afOnly&&!isA(r))return false;if(soupOnly&&!isSoup(r))return false;if(pdOnly&&!isPD(r))return false;
+    if(!vis(r))return false;if(kamOnly&&!isK(r))return false;if(afOnly&&!isA(r))return false;if(svOnly&&!isSV(r))return false;if(soupOnly&&!isSoup(r))return false;if(pdOnly&&!isPD(r))return false;
     var sz=isais==="cur"?curSaison():isais;if(sz!=="all"&&r.saisons&&r.saisons.indexOf(sz)<0)return false;
     if(noteF==="good"&&notes[r.id]!==1)return false;if(noteF==="bad"&&notes[r.id]!==-1)return false;
     if(terms.length){var hay=norm([r.nom,r.desc,r.src||"",regOf(r).l,r.ing.map(function(i){return i.n}).join(" ")].join(" "));for(var i=0;i<terms.length;i++)if(hay.indexOf(terms[i])<0)return false}
@@ -662,7 +669,7 @@ function renderRecettes(){
   var h='<h2 class="title">Toutes les recettes</h2><p class="lede">'+ALL.length+' recettes, '+BATCH.weeks.length+' semaine'+(BATCH.weeks.length>1?"s":"")+'. Ajoute-en à ta semaine : la liste de courses suit.</p>';
   h+='<div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--soft)"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="iq" type="search" placeholder="Plat, ingrédient (poireau, coco…)" value="'+esc(iq)+'" autocomplete="off"></div>';
   h+='<div class="chips">'+regChips(g,"data-ireg")+protChip()+soupChip()+'<button type="button" class="chip" data-fav="1" aria-pressed="'+favOnly+'">★ Favoris</button><button type="button" class="chip" data-notef="good" aria-pressed="'+(noteF==="good")+'">À refaire</button><button type="button" class="chip" data-notef="bad" aria-pressed="'+(noteF==="bad")+'">À ne pas refaire</button><button type="button" class="chip" data-sort="1" aria-pressed="false">Tri : '+(isort==="az"?"A → Z":"récentes")+'</button></div>';
-  h+='<div class="chips"><button type="button" class="chip" data-sais="cur" aria-pressed="'+(isais==="cur")+'">De saison ('+esc(saisLabel(curSaison()).toLowerCase())+')</button>'+SAIS.map(function(z){return '<button type="button" class="chip" data-sais="'+z[0]+'" aria-pressed="'+(isais===z[0])+'">'+z[1]+'</button>'}).join("")+'<button type="button" class="chip" data-sais="all" aria-pressed="'+(isais==="all")+'">Toute l\'année</button>'+(S.kamado?'<button type="button" class="chip" data-kam="1" aria-pressed="'+kamOnly+'">Kamado</button>':'')+(S.airfryer?'<button type="button" class="chip" data-af="1" aria-pressed="'+afOnly+'">Air fryer</button>':'')+(S.petitdej||S.gouter?'<button type="button" class="chip" data-pdf="1" aria-pressed="'+pdOnly+'">Petits-déj et goûters</button>':'')+'</div>';
+  h+='<div class="chips"><button type="button" class="chip" data-sais="cur" aria-pressed="'+(isais==="cur")+'">De saison ('+esc(saisLabel(curSaison()).toLowerCase())+')</button>'+SAIS.map(function(z){return '<button type="button" class="chip" data-sais="'+z[0]+'" aria-pressed="'+(isais===z[0])+'">'+z[1]+'</button>'}).join("")+'<button type="button" class="chip" data-sais="all" aria-pressed="'+(isais==="all")+'">Toute l\'année</button>'+(S.kamado?'<button type="button" class="chip" data-kam="1" aria-pressed="'+kamOnly+'">Kamado</button>':'')+(S.airfryer?'<button type="button" class="chip" data-af="1" aria-pressed="'+afOnly+'">Air fryer</button>':'')+(S.sousvide?'<button type="button" class="chip" data-sv="1" aria-pressed="'+svOnly+'">Sous vide</button>':'')+(S.petitdej||S.gouter?'<button type="button" class="chip" data-pdf="1" aria-pressed="'+pdOnly+'">Petits-déj et goûters</button>':'')+'</div>';
   if(!list.length)h+='<div class="empty"><div class="e">🔎</div><b>Aucune recette</b>Essaie un autre mot ou retire un filtre.</div>';
   else{
     var cur=null;h+='<ul class="list">';
@@ -732,13 +739,13 @@ function renderCuisine(){
   h+='<h3 class="section-h" style="display:flex;justify-content:space-between;align-items:baseline">Étape par étape <span style="font-family:var(--body);font-size:.85rem;color:var(--soft);font-weight:500">'+ndone+' / '+nact+' faites</span></h3><ul class="tl">';
   items.forEach(function(it){
     if(it.rem){h+='<li class="st rem"><span class="h">'+clock(it.s)+'</span><span class="dot"></span><div class="box"><div class="tx">'+(it.rem.k==="airfryer"?'Préchauffer l\'air fryer à '+it.rem.T+' °C':'Allumer le four à '+it.rem.T+' °C')+'</div></div></li>';return}
-    var x=it.x,n=x.n,c=n.kind==="prep"?"#8a7d72":n.kind==="kam"?"#3a3a3a":n.r._c,who=n.kind==="prep"?"Mise en place":n.kind==="kam"?"Kamado":n.r.court,tx,sub="";
+    var x=it.x,n=x.n,c=n.kind==="prep"?"#8a7d72":n.kind==="kam"?"#3a3a3a":n.kind==="sv"?"#2f7fa8":n.r._c,who=n.kind==="prep"?"Mise en place":n.kind==="kam"?"Kamado":n.kind==="sv"?"Sous vide":n.r.court,tx,sub="";
     if(n.kind==="prep"){
       tx=esc(n.act)+' · <span class="q">'+esc(n.obj)+' '+esc(qty(n.q,n.u,false))+'</span>';
       if(n.parts.length>1)sub=n.parts.map(function(p){return esc(p.r.court)+" "+esc(qty(p.q,n.u,false))}).join(" · ");
     }else tx=esc(n.t);
     if(n.a)sub=(sub?sub+" · ":"")+n.m+" min";
-    else sub=(n.p==="four"?"Four "+n.T+" °C · ":n.p==="kamado"?"Kamado "+n.T+" °C · ":n.p==="airfryer"?"Air fryer "+n.T+" °C · ":"")+"cuit seul jusqu'à "+clock(x.e);
+    else sub=(n.p==="four"?"Four "+n.T+" °C · ":n.p==="kamado"?"Kamado "+n.T+" °C · ":n.p==="airfryer"?"Air fryer "+n.T+" °C · ":n.p==="sousvide"?"Bain "+n.T+" °C · ":"")+"cuit seul jusqu'à "+clock(x.e);
     var tm=(n.m>=3&&n.kind!=="prep")?tbtn(who+" · "+(n.kind==="cool"?"tiédir":n.kind==="box"?"boîtes":(n.t||"").split(/[.,:;]/)[0].slice(0,40)),n.m,c):"";
     var d=n.a&&done[n.id];
     h+='<li class="st'+(n.a?"":" p")+(d?" done":"")+'" style="--c:'+c+'"><span class="h">'+clock(x.s)+'</span><span class="dot"></span><div class="box"'+(n.a?' data-done="'+esc(n.id)+'"':'')+'>'+(n.a?'<span class="check"></span>':'')+'<div class="who">'+esc(who)+'</div><div class="tx">'+tx+'</div><div class="sub">'+sub+'</div>'+tm+'</div></li>';
@@ -780,7 +787,7 @@ function openRecipe(id){
   if(A)h+='<h3>Accompagnement · '+esc(A.nom)+'</h3><ul class="ings">'+(A.ing||[]).map(function(i){return '<li><span>'+esc(i.n)+'</span><span>'+esc(qty(i.q*k,i.u,false))+'</span></li>'}).join("")+'</ul>'+(A.soir?'<p class="note">Le soir du repas'+(A.m?" ("+A.m+" min)":"")+' : '+esc(A.soir)+'</p>'+(A.m>=3?tbtn(A.nom,A.m,regOf(r).c):''):A.dim?'<p class="note">Préparé le dimanche avec le plat (étapes ci-dessous).</p>':'');
   if(r.boost)h+='<h3>Version sportive · +'+r.boost.g+' g de protéines / portion</h3><div class="tips"><div>'+esc(r.boost.t)+((r.boost.ing||[]).length?'<br><small>'+esc(r.boost.ing.map(function(i){return i.n+" "+qty(i.q*k,i.u,false)}).join(" · "))+'</small>':'')+'<br><small>'+(S.sport?'Incluse dans la liste de courses (réglage « Version sportive » activé).':'Active « Version sportive » dans les réglages pour l\'ajouter aux courses.')+'</small></div></div>';
   if(E.prep.length)h+='<h3>Mise en place</h3><div class="preps">'+E.prep.map(function(p){return '<div><b>'+esc(p.a)+'</b> · '+esc(p.x)+' '+esc(qty(p.q*k,p.u||"",false))+'</div>'}).join("")+'</div>';
-  h+='<h3>Préparation</h3><ol class="steps">'+E.etapes.map(function(s){return '<li>'+esc(s.t)+'<small>'+(s.a?"":"cuisson seule · ")+dur(s.m)+(s.p==="four"?" · four "+s.T+" °C":s.p==="kamado"?" · kamado "+s.T+" °C":s.p==="airfryer"?" · air fryer "+s.T+" °C":"")+'</small>'+(s.m>=3?tbtn(r.court+" · "+s.t.split(/[.,:;]/)[0].slice(0,40),s.m,regOf(r).c):'')+'</li>'}).join("")+'<li>Laisser tiédir, répartir en boîtes, étiqueter.<small>'+(r.congel?"Frigo "+r.frigo+" jours, ou congélateur jusqu'à 3 mois":"Frigo "+r.frigo+" jours")+'</small></li></ol>';
+  h+='<h3>Préparation</h3><ol class="steps">'+E.etapes.map(function(s){return '<li>'+esc(s.t)+'<small>'+(s.a?"":"cuisson seule · ")+dur(s.m)+(s.p==="four"?" · four "+s.T+" °C":s.p==="kamado"?" · kamado "+s.T+" °C":s.p==="airfryer"?" · air fryer "+s.T+" °C":s.p==="sousvide"?" · sous vide "+s.T+" °C":"")+'</small>'+(s.m>=3?tbtn(r.court+" · "+s.t.split(/[.,:;]/)[0].slice(0,40),s.m,regOf(r).c):'')+'</li>'}).join("")+'<li>Laisser tiédir, répartir en boîtes, étiqueter.<small>'+(r.congel?"Frigo "+r.frigo+" jours, ou congélateur jusqu'à 3 mois":"Frigo "+r.frigo+" jours")+'</small></li></ol>';
   h+='<div class="tips">'+(r.servir?'<div><b>Servir avec</b>'+esc(r.servir)+'</div>':'')+(r.rechauf?'<div><b>Réchauffer</b>'+esc(r.rechauf)+'</div>':'')+(r.astuce?'<div><b>Astuce</b>'+esc(r.astuce)+'</div>':'')+'</div>';
   if(S.enfant&&ageM()!=null)h+='<h3>Pour l\'enfant · '+esc(ageTxt())+'</h3><ul class="kid">'+childTips(r).map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul>';
   var nv=notes[id];
@@ -793,8 +800,8 @@ function showSheet(h,id){$("sheetIn").innerHTML='<div class="grab"></div>'+h;she
 function closeSheet(){$("sheet").classList.remove("open");$("shade").classList.remove("open");document.body.classList.remove("lock");sheetId=null}
 
 /* ---------- Réglages ---------- */
-var SETS=[["pers","Personnes",1,6,"par repas"],["port","Portions par plat",2,12,"quantités recalculées"],["soirs","Soirs à couvrir",0,7,"du lundi au…"],["midis","Midis à couvrir",0,7,"du lundi au…"],["cooks","En cuisine",1,2,"cuisiniers en même temps"],["feux","Feux",2,6,"plaques disponibles"],["oven","Four",1,2,"plats en même temps"],["acc","Accompagnements",0,1,"riz, salade… dans les courses"],["sport","Version sportive",0,1,"plus de protéines dans chaque plat"],["kamado","Kamado / barbecue",0,1,"recettes de cuisson lente au kamado"],["airfryer","Air fryer",0,1,"recettes et réchauffage à l'air fryer"],["enfant","Enfant à table",0,1,"conseils d'adaptation par recette"],["petitdej","Petits-déjeuners",0,1,"2 recettes à préparer d'avance chaque semaine"],["gouter","Goûters et douceurs",0,1,"gâteaux, cakes et douceurs chaque semaine"]];
-function outv(k){return k==="acc"||k==="sport"||k==="kamado"||k==="airfryer"||k==="enfant"||k==="petitdej"||k==="gouter"?(S[k]?"oui":"non"):S[k]}
+var SETS=[["pers","Personnes",1,6,"par repas"],["port","Portions par plat",2,12,"quantités recalculées"],["soirs","Soirs à couvrir",0,7,"du lundi au…"],["midis","Midis à couvrir",0,7,"du lundi au…"],["cooks","En cuisine",1,2,"cuisiniers en même temps"],["feux","Feux",2,6,"plaques disponibles"],["oven","Four",1,2,"plats en même temps"],["acc","Accompagnements",0,1,"riz, salade… dans les courses"],["sport","Version sportive",0,1,"plus de protéines dans chaque plat"],["kamado","Kamado / barbecue",0,1,"recettes de cuisson lente au kamado"],["airfryer","Air fryer",0,1,"recettes et réchauffage à l'air fryer"],["sousvide","Cuisson sous vide",0,1,"thermoplongeur et machine sous vide"],["enfant","Enfant à table",0,1,"conseils d'adaptation par recette"],["petitdej","Petits-déjeuners",0,1,"2 recettes à préparer d'avance chaque semaine"],["gouter","Goûters et douceurs",0,1,"gâteaux, cakes et douceurs chaque semaine"]];
+function outv(k){return k==="acc"||k==="sport"||k==="kamado"||k==="airfryer"||k==="enfant"||k==="petitdej"||k==="gouter"||k==="sousvide"?(S[k]?"oui":"non"):S[k]}
 function openSettings(){
   var h='<div class="sbody" style="padding-top:18px"><h2>Réglages</h2><p class="lede">Ils s\'appliquent aux quantités, à la liste de courses et au plan.</p><div style="margin-top:10px">'+
   SETS.map(function(s){return '<div class="set"><label>'+s[1]+'<small>'+s[4]+'</small></label><div class="step"><button type="button" data-inc="'+s[0]+'" data-d="-1" aria-label="Moins">−</button><output id="o_'+s[0]+'">'+outv(s[0])+'</output><button type="button" data-inc="'+s[0]+'" data-d="1" aria-label="Plus">+</button></div></div>'}).join("")+
@@ -893,6 +900,7 @@ document.addEventListener("click",function(ev){
   if((b=t.closest("[data-pdf]"))){pdOnly=!pdOnly;render();return}
   if((b=t.closest("[data-soup]"))){soupOnly=!soupOnly;LS.set("soup",soupOnly);render();return}
   if((b=t.closest("[data-af]"))){afOnly=!afOnly;render();return}
+  if((b=t.closest("[data-sv]"))){svOnly=!svOnly;render();return}
   if((b=t.closest("[data-prot]"))){protOnly=!protOnly;LS.set("prot",protOnly);render();return}
   if((b=t.closest("[data-notef]"))){var nf=b.getAttribute("data-notef");noteF=noteF===nf?"":nf;render();return}
   if((b=t.closest("[data-note]"))){var rid=b.getAttribute("data-note"),v=+b.getAttribute("data-v");if(notes[rid]===v)delete notes[rid];else notes[rid]=v;save();openRecipe(rid);render();toast(notes[rid]===1?"Noté : à refaire":notes[rid]===-1?"Noté : à ne pas refaire":"Avis retiré");return}
