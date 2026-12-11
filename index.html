@@ -211,12 +211,11 @@ details.pantry .items{border-radius:0 0 14px 14px}
 .callout{background:var(--card);border-left:4px solid var(--accent);border-radius:10px;padding:10px 12px;font-size:.88rem;margin-top:12px}
 
 /* Barre de sélection + onglets */
-.selbar{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:20;padding:0 12px 8px;pointer-events:none}
-.selbar .in{max-width:44rem;margin:0 auto;background:var(--ink);color:var(--paper);border-radius:16px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:10px;pointer-events:auto;box-shadow:0 8px 24px rgba(0,0,0,.18)}
-.selbar .txt{flex:1;min-width:0;font-size:.86rem;line-height:1.25}
-.selbar .txt b{font-size:.95rem}
-.selbar .ico{font-size:1.2rem;letter-spacing:-.15em}
-.selbar button{border:0;border-radius:10px;padding:9px 12px;font-weight:700;font-size:.86rem;background:var(--accent);color:#fff;white-space:nowrap}
+.selbar{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));z-index:20;padding:0 12px 6px;pointer-events:none;display:flex;justify-content:center;transition:transform .2s ease,opacity .2s ease}
+.selbar.hide{transform:translateY(140%);opacity:0}
+.selbar .in{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;max-width:100%;border:0;font:inherit;cursor:pointer;background:var(--ink);color:var(--paper);border-radius:999px;padding:8px 8px 8px 16px;font-size:.86rem;box-shadow:0 6px 18px rgba(0,0,0,.22);white-space:nowrap}
+.selbar .txt{overflow:hidden;text-overflow:ellipsis}.selbar .txt b{font-weight:700}
+.selbar .go{background:var(--accent);color:#fff;border-radius:999px;padding:5px 12px;font-weight:700}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom)}
 .tabbar .in{max-width:46rem;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
 .tab{border:0;background:none;padding:9px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.72rem;font-weight:600;color:var(--soft);position:relative}
@@ -362,7 +361,7 @@ body.stepping .timers{display:none}
   </main>
 </div>
 
-<div class="selbar" id="selbar" hidden><div class="in"><span class="ico" id="selIco"></span><div class="txt" id="selTxt"></div><button type="button" data-view="courses">Courses</button><button type="button" data-view="cuisine">Cuisiner</button></div></div>
+<div class="selbar" id="selbar" hidden><button type="button" class="in" data-view="courses" aria-label="Ouvrir la liste de courses"><span class="txt" id="selTxt"></span><span class="go">Courses ›</span></button></div>
 
 <nav class="tabbar" aria-label="Navigation"><div class="in" role="tablist">
   <button class="tab" role="tab" data-view="semaine" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Semaine</button>
@@ -1200,13 +1199,12 @@ function updateChrome(){
   Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(b){b.setAttribute("aria-selected",b.getAttribute("data-view")===view?"true":"false")});
   var bar=$("selbar");
   if(sel.length&&(view==="semaine"||view==="recettes")){
-    var pl=plan(sel);bar.hidden=false;
-    $("selIco").textContent=sel.map(function(id){return R[id].ico}).join("");
-    var np=platsSel().length,npd=sel.length-np;$("selTxt").innerHTML='<b>'+np+' plat'+(np>1?"s":"")+(npd?' + '+npd+' petit'+(npd>1?"s":"")+'-déj':'')+'</b> · '+frac(totPort())+' portions<br>'+dur(pl.end)+' en cuisine, fini vers '+clock(pl.end);
+    bar.hidden=false;var np=platsSel().length,npd=sel.length-np;
+    $("selTxt").innerHTML='<b>'+np+' plat'+(np>1?"s":"")+'</b>'+(npd?' + '+npd+' autre'+(npd>1?"s":""):'')+' · '+frac(totPort())+' portions';
   }else bar.hidden=true;
   var b=$("bCourses");
   var n=recLeft()+quotLeft();b.hidden=!n;b.textContent=n;
-  document.body.style.paddingBottom=bar.hidden?"":"calc(150px + env(safe-area-inset-bottom))";
+  document.body.style.paddingBottom=bar.hidden?"":"calc(124px + env(safe-area-inset-bottom))";
 }
 function render(){
   if(view==="semaine")renderSemaine();else if(view==="recettes")renderRecettes();else if(view==="courses")renderCourses();else renderCuisine();
@@ -1307,6 +1305,8 @@ document.addEventListener("change",function(ev){var t=ev.target;
   if(t.id==="saisonIn"){S.saison=t.value||"auto";save();render()}
 });
 document.addEventListener("toggle",function(ev){var d=ev.target;if(!d||!d.getAttribute)return;var pg=d.getAttribute("data-pg");if(!pg)return;var kd=pg.indexOf("plac")===0?"plac":"bar";if(pq[kd]||ponly[kd])return;popen[pg]=d.open;LS.set("popen",popen)},true);
+(function(){var y0=window.scrollY||0;window.addEventListener("scroll",function(){var y=window.scrollY||0,b=document.getElementById("selbar");if(!b)return;
+  if(y>y0+12&&y>80)b.classList.add("hide");else if(y<y0-12||y<80)b.classList.remove("hide");if(Math.abs(y-y0)>12)y0=y},{passive:true})})();
 document.addEventListener("input",function(ev){if(ev.target.hasAttribute&&ev.target.hasAttribute("data-invq")){var qk=ev.target.getAttribute("data-invq");pq[qk]=ev.target.value;invFilter(qk);return}if(ev.target.id==="commIn"){var cid=ev.target.getAttribute("data-id"),cv=String(ev.target.value||"").slice(0,500);if(cv.trim())comm[cid]=cv;else delete comm[cid];clearTimeout(openRecipe._c);openRecipe._c=setTimeout(save,600);return}
   if(ev.target.id==="iq"){iq=ev.target.value;clearTimeout(renderRecettes._t);renderRecettes._t=setTimeout(render,150)}});
 document.addEventListener("submit",function(ev){
