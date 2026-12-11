@@ -327,8 +327,9 @@ var LS={get:function(k,d){try{var v=localStorage.getItem("bdd_"+k);return v==nul
         set:function(k,v){try{localStorage.setItem("bdd_"+k,JSON.stringify(v))}catch(e){}}};
 
 var DEF={pers:2,port:6,soirs:5,midis:3,start:"10:00",cooks:1,oven:2,feux:4,acc:1,sport:0,kamado:1,airfryer:1,saison:"auto",enfant:1,naissance:"2025-08",petitdej:1,gouter:1,sousvide:0,cocktail:1,bar:[],barx:""};
-var BAR=[["Spiritueux",["gin","vodka","rhum blanc","rhum ambré","rhum agricole","tequila","mezcal","whisky écossais","whisky tourbé","bourbon","rye whiskey","whisky japonais","cognac","armagnac","calvados","pisco","cachaça","eau-de-vie de fruit"]],["Liqueurs et amers",["triple sec (Cointreau)","Grand Marnier","Campari","Aperol","Chartreuse verte","Chartreuse jaune","Bénédictine","amaretto","liqueur de café","liqueur de sureau","marasquin","crème de cassis","crème de mûre","Drambuie","limoncello","Fernet-Branca","amaro","Suze","pastis","absinthe"]],["Vins et apéritifs",["vermouth rouge","vermouth dry","vermouth blanc","Lillet blanc","porto","xérès","vin effervescent","vin blanc sec"]],["Bitters et sirops",["Angostura","bitter orange","Peychaud's","sirop d'orgeat","grenadine","sirop d'agave","sirop de sucre de canne"]]];
-function barHas(k){return (S.bar||[]).indexOf(k)>=0}
+var BAR=[["Spiritueux", ["gin", "gin aromatisé", "vodka", "vodka aromatisée", "rhum blanc", "rhum ambré", "rhum brun", "rhum épicé", "rhum agricole", "cachaça", "tequila", "tequila reposado", "mezcal", "whisky écossais", "whisky tourbé", "whisky irlandais", "bourbon", "rye whiskey", "whisky japonais", "cognac", "armagnac", "brandy", "calvados", "pisco", "grappa", "kirsch", "eau-de-vie de fruit", "genièvre", "aquavit", "arak / ouzo", "saké", "soju"]], ["Liqueurs et amers", ["triple sec (Cointreau)", "Grand Marnier", "curaçao bleu", "Campari", "Aperol", "Picon", "Suze", "gentiane (Avèze)", "Cynar", "amaro", "Fernet-Branca", "Jägermeister", "Chartreuse verte", "Chartreuse jaune", "Bénédictine", "Strega", "Galliano", "génépi", "Drambuie", "amaretto", "liqueur de noisette", "liqueur de café", "Baileys", "liqueur de coco (Malibu)", "Licor 43", "liqueur de sureau", "liqueur de poire", "liqueur de gingembre", "marasquin", "limoncello", "crème de cassis", "crème de mûre", "crème de framboise", "crème de pêche", "crème de violette", "crème de menthe", "crème de cacao", "pastis", "absinthe", "Pimm's"]], ["Vins et apéritifs", ["vermouth rouge", "vermouth dry", "vermouth blanc", "Lillet blanc", "Cocchi Americano", "Byrrh", "porto", "porto blanc", "xérès", "Pineau des Charentes", "vin effervescent", "vin blanc sec", "vin rouge", "cidre", "bière blonde"]], ["Bitters et sirops", ["Angostura", "bitter orange", "Peychaud's", "bitter chocolat", "sirop de sucre de canne", "sirop d'orgeat", "grenadine", "sirop d'agave", "sirop d'érable", "sirop de gingembre", "sirop de framboise", "sirop de vanille", "sirop de menthe", "falernum"]], ["Softs et jus", ["eau gazeuse", "tonic", "ginger beer", "ginger ale", "cola", "limonade", "bitter lemon", "soda pamplemousse", "soda à l'orange", "jus d'orange", "jus de pomme", "jus de cranberry", "jus d'ananas", "jus de pamplemousse", "jus de tomate", "eau de coco", "café (espresso)"]]];
+function barList(){return (S.bar||[]).concat(String(S.barx||"").split(",")).map(function(x){return norm(String(x).trim())}).filter(Boolean)}
+function barHas(k){return barList().indexOf(norm(String(k||"").trim()))>=0}
 var S=Object.assign({},DEF,LS.get("set",{}));
 var sel=LS.get("sel",[]), reg=LS.get("reg","tous"), fav=LS.get("fav",{}), chk=LS.get("chk",{}), extra=LS.get("extra",[]), done=LS.get("done",{}), notes=LS.get("notes",{});
 var view=LS.get("view","semaine"), weekN=0, iq="", ireg=null, favOnly=false, noteF="", isort="date", protOnly=LS.get("prot",false);
@@ -497,7 +498,7 @@ function shopping(ids){
   var m={},order=[];
   ids.forEach(function(id){var r=R[id];if(!r)return;var k=f(r);
     ingsOf(r).forEach(function(it){var key=it.n+"|"+it.u;var e=m[key];
-      if(!e){e=m[key]={k:key,n:it.n,u:it.u,r:it.r,pl:!!it.pl||(!!it.bar&&barHas(it.bar)),bar:!!it.bar,q:0,from:[]};order.push(e)}
+      if(!e){e=m[key]={k:key,n:it.n,u:it.u,r:it.r,pl:!!it.pl||((!!it.bar||it.r==="boi")&&barHas(it.bar||it.n)),bar:!!it.bar||(it.r==="boi"&&barHas(it.n)),q:0,from:[]};order.push(e)}
       var lab=it.acc?r.court+" (accomp.)":it.sp?r.court+" (sport)":r.court;
       e.q+=(it.q||0)*k;if(e.from.indexOf(lab)<0)e.from.push(lab)})});
   return order;
@@ -824,8 +825,8 @@ function openSettings(){
 
 function barHTML(){
   if(!S.cocktail)return "";
-  return '<h2 style="margin-top:22px">Mon bar <small style="font-weight:400">(<span id="barCount">'+(S.bar||[]).length+'</span> cochés)</small></h2><p class="lede">Coche ce que tu as : les cocktails de la semaine n\'utiliseront que ces bouteilles. Agrumes, sucre, glaçons et eaux gazeuses passent dans la liste de courses.</p>'+
-  BAR.map(function(g){return '<h3 style="margin:14px 0 6px;font-size:.95rem">'+esc(g[0])+'</h3><div class="barwrap">'+g[1].map(function(k){return '<button type="button" class="chip" data-bar="'+esc(k)+'" aria-pressed="'+barHas(k)+'">'+esc(k)+'</button>'}).join("")+'</div>'}).join("")+
+  return '<h2 style="margin-top:22px">Mon bar <small style="font-weight:400">(<span id="barCount">'+(S.bar||[]).length+'</span> cochés)</small></h2><p class="lede">Coche ce que tu as à la maison : les cocktails de la semaine n\'utiliseront que ces bouteilles, et ce qui est coché ne sera pas remis dans la liste de courses. Agrumes, herbes, sucre et glaçons y vont toujours.</p>'+
+  BAR.map(function(g){var nc=g[1].filter(barHas).length;return '<h3 style="margin:14px 0 6px;font-size:.95rem">'+esc(g[0])+(nc?' <small style="font-weight:500;color:var(--soft)">· '+nc+'</small>':'')+'</h3><div class="barwrap">'+g[1].map(function(k){return '<button type="button" class="chip" data-bar="'+esc(k)+'" aria-pressed="'+barHas(k)+'">'+esc(k)+'</button>'}).join("")+'</div>'}).join("")+
   '<div class="set col"><label>Autres bouteilles<small>séparées par des virgules</small></label><input type="text" id="barx" value="'+esc(S.barx||"")+'" placeholder="ex. : génépi, saké, liqueur de châtaigne" autocomplete="off"></div>';
 }
 function supaHTML(){
