@@ -1,4 +1,6 @@
-# La popote de l'interne pressé
+# La popote des chouchous
+
+*De la récré à la garde, une gamelle à la fois.*
 
 Application de batch cooking : chaque semaine, une proposition de plats (viande ou poisson, végétarien, végétalien, soupes, kamado, air fryer, petits-déjeuners), la liste de courses calculée à partir des plats choisis et le plan de cuisine du dimanche optimisé, avec minuteurs.
 
