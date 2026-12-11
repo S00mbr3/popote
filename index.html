@@ -115,7 +115,8 @@ h2.title{font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,7vw,2
 .lic{width:54px;height:54px;border-radius:12px;display:grid;place-items:center;font-size:1.7rem;flex:none}
 .ltx{flex:1;min-width:0}
 .ltx b{display:block;font-size:.97rem;line-height:1.25}
-.ltx span{font-size:.8rem;color:var(--soft)}
+.ltx span{font-size:.8rem;color:var(--soft)}.imatch{display:block;font-style:normal;font-size:.78rem;color:var(--accent);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.isug{margin-top:8px;align-items:center}.isl{font-size:.8rem;color:var(--soft);margin-right:2px}
 .plus{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--rule);background:transparent;font-size:1.3rem;line-height:1;font-weight:600}
 .plus[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-size:1rem}
 .star{border:0;background:none;font-size:1.15rem;padding:4px;color:var(--soft)}
@@ -785,30 +786,65 @@ function todayHTML(){
 
 /* ---------- Rendu : Recettes (index) ---------- */
 function norm(s){return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase()}
+/* ---------- Recherche dans l'index ----------
+   Par mots entiers (singulier/pluriel, œ = oe), dans le nom et les ingrédients (accompagnement compris),
+   plus régime, cuisine et type. Un mot pas encore fini cherche par début de mot.
+   « sans porc » ou « -porc » exclut ; "poivron rouge" entre guillemets cherche l'expression. */
+var SSTOP=["de","du","des","la","le","les","et","a","au","aux","en","d","l","un","une","avec","sans","ou"];
+function snorm(x){return norm(String(x||"").replace(/œ/g,"oe").replace(/Œ/g,"oe").replace(/æ/g,"ae"))}
+function sstem(w){return w.length>3?w.replace(/(s|x)$/,""):w}
+function stoks(x){return snorm(x).split(/[^a-z0-9]+/).filter(Boolean).map(sstem)}
+var SIDX=null,SIDXn=-1;
+function sIndex(){if(SIDX&&SIDXn===ALL.length)return SIDX;var voc={},docs={},ingf={};
+  ALL.forEach(function(r){var ings=(r.ing||[]).concat((r.acc&&r.acc.ing)||[]).map(function(i){var b=String(i.n).split("(")[0].trim();return{n:b,t:stoks(i.n)}});
+    var TY={soupe:"soupe bouillon",petitdej:"petit déjeuner",gateau:"gâteau goûter dessert",cocktail:"cocktail apéro"};
+    var d={title:stoks(r.nom+" "+(r.court||"")),meta:stoks(regOf(r).l+" "+(r.cuisine||"")+" "+(r.src||"")+" "+(TY[r.type]||"")),ings:ings};docs[r.id]=d;
+    d.title.concat(d.meta).forEach(function(w){voc[w]=1});ings.forEach(function(i){i.t.forEach(function(w){voc[w]=1});i.n.split(/,\s*/).forEach(function(part){part=part.trim();var k=snorm(part);if(!k)return;if(!ingf[k])ingf[k]={n:part,c:0,w:k.split(/[^a-z0-9]+/).filter(Boolean)};ingf[k].c++})})});
+  SIDX={voc:voc,docs:docs,ingf:ingf};SIDXn=ALL.length;return SIDX}
+function sParse(q){var out={inc:[],exc:[]},re=/(-|sans\s+)?(?:"([^"]+)"?|(\S+))/g,m,x=snorm(q);
+  while((m=re.exec(x))){var neg=!!m[1],ph=m[2]!=null,t=ph?m[2]:m[3];if(!t)continue;if(!ph&&SSTOP.indexOf(t)>=0)continue;
+    var tk=stoks(t).filter(function(w){return ph||SSTOP.indexOf(w)<0});if(tk.length)(neg?out.exc:out.inc).push(tk)}
+  return out}
+function sHit(seq,toks,V){for(var i=0;i+seq.length<=toks.length;i++){var ok=true;for(var j=0;j<seq.length;j++){var a=seq[j],w=toks[i+j];if(!(w===a||(!V[a]&&a.length>=2&&w.indexOf(a)===0))){ok=false;break}}if(ok)return true}return false}
+/* renvoie null si la recette ne correspond pas, sinon la liste des ingrédients trouvés */
+function sMatch(r,Q){var X=sIndex(),d=X.docs[r.id];if(!d)return null;var found=[];
+  for(var i=0;i<Q.exc.length;i++){var e=Q.exc[i];if(sHit(e,d.title,X.voc)||d.ings.some(function(g){return sHit(e,g.t,X.voc)}))return null}
+  for(var k=0;k<Q.inc.length;k++){var q=Q.inc[k],hit=false;
+    d.ings.forEach(function(g){if(sHit(q,g.t,X.voc)){hit=true;if(found.indexOf(g.n)<0)found.push(g.n)}});
+    if(!hit&&!sHit(q,d.title,X.voc)&&!sHit(q,d.meta,X.voc))return null}
+  return found}
+function sSuggest(q){var X=sIndex(),m=snorm(q).match(/(?:^|\s)-?([a-z0-9]{2,})$/);if(!m||/"/.test(q))return[];var a=m[1];
+  var L=Object.keys(X.ingf).map(function(k){return X.ingf[k]}).filter(function(f){return f.w.some(function(w){return w.indexOf(a)===0})});
+  if(L.length===1&&snorm(L[0].n)===a)return[];
+  return L.sort(function(x,y){return y.c-x.c||x.n.localeCompare(y.n,"fr")}).slice(0,8).map(function(f){return f.n})}
 function renderRecettes(){
   var el=$("v-recettes"),g=ireg==null?reg:ireg;
-  var terms=norm(iq).split(/\s+/).filter(Boolean);
+  var Q=sParse(iq),qon=Q.inc.length+Q.exc.length>0,MT={};
   var list=ALL.filter(function(r){
     if(!okReg(r,g))return false;if(favOnly&&!fav[r.id])return false;
     if(protOnly&&!isProt(r))return false;
     if(!vis(r))return false;if(kamOnly&&!isK(r))return false;if(afOnly&&!isA(r))return false;if(svOnly&&!isSV(r))return false;if(soupOnly&&!isSoup(r))return false;if(pdOnly&&(!isPD(r)||isC(r)))return false;if(ctOnly&&!isC(r))return false;
     var sz=isais==="cur"?curSaison():isais;if(sz!=="all"&&r.saisons&&r.saisons.indexOf(sz)<0)return false;
     if(noteF==="good"&&notes[r.id]!==1)return false;if(noteF==="bad"&&notes[r.id]!==-1)return false;
-    if(terms.length){var hay=norm([r.nom,r.desc,r.src||"",regOf(r).l,r.ing.map(function(i){return i.n}).join(" ")].join(" "));for(var i=0;i<terms.length;i++)if(hay.indexOf(terms[i])<0)return false}
+    if(qon){var fm=sMatch(r,Q);if(!fm)return false;MT[r.id]=fm}
     return true});
+  var hidden=qon?ALL.filter(function(r){return vis(r)&&!MT[r.id]&&sMatch(r,Q)}).length:0;
   list.sort(isort==="az"?function(a,b){return a.nom.localeCompare(b.nom,"fr")}:function(a,b){return b.w-a.w||a.nom.localeCompare(b.nom,"fr")});
   var h='<h2 class="title">Toutes les recettes</h2><p class="lede">'+ALL.length+' recettes, '+BATCH.weeks.length+' semaine'+(BATCH.weeks.length>1?"s":"")+'. Ajoute-en à ta semaine : la liste de courses suit.</p>';
-  h+='<div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--soft)"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="iq" type="search" placeholder="Plat, ingrédient (poireau, coco…)" value="'+esc(iq)+'" autocomplete="off"></div>';
+  h+='<div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--soft)"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="iq" type="search" placeholder="Ingrédient ou plat : poireau, lait de coco, sans porc…" value="'+esc(iq)+'" autocomplete="off"></div>';
+  var sug=iq?sSuggest(iq):[];
+  if(sug.length)h+='<div class="chips isug"><span class="isl">Ingrédients :</span>'+sug.map(function(n){return '<button type="button" class="chip" data-isug="'+esc(n)+'">'+esc(n)+'</button>'}).join("")+'</div>';
+  if(qon)h+='<p class="note" style="margin:6px 0 0"><b>'+list.length+'</b> recette'+(list.length>1?"s":"")+(hidden?' · '+hidden+' autre'+(hidden>1?"s":"")+' cachée'+(hidden>1?"s":"")+' par tes filtres (saison, régime…) <button type="button" class="linkbtn" data-iall="1">Tout afficher</button>':'')+'</p>';
   h+='<div class="chips">'+regChips(g,"data-ireg")+protChip()+soupChip()+'<button type="button" class="chip" data-fav="1" aria-pressed="'+favOnly+'">★ Favoris</button><button type="button" class="chip" data-notef="good" aria-pressed="'+(noteF==="good")+'">À refaire</button><button type="button" class="chip" data-notef="bad" aria-pressed="'+(noteF==="bad")+'">À ne pas refaire</button><button type="button" class="chip" data-sort="1" aria-pressed="false">Tri : '+(isort==="az"?"A → Z":"récentes")+'</button></div>';
   h+='<div class="chips"><button type="button" class="chip" data-sais="cur" aria-pressed="'+(isais==="cur")+'">De saison ('+esc(saisLabel(curSaison()).toLowerCase())+')</button>'+SAIS.map(function(z){return '<button type="button" class="chip" data-sais="'+z[0]+'" aria-pressed="'+(isais===z[0])+'">'+z[1]+'</button>'}).join("")+'<button type="button" class="chip" data-sais="all" aria-pressed="'+(isais==="all")+'">Toute l\'année</button>'+(S.kamado?'<button type="button" class="chip" data-kam="1" aria-pressed="'+kamOnly+'">Kamado</button>':'')+(S.airfryer?'<button type="button" class="chip" data-af="1" aria-pressed="'+afOnly+'">Air fryer</button>':'')+(S.cocktail?'<button type="button" class="chip" data-ct="1" aria-pressed="'+ctOnly+'">Cocktails</button>':'')+(S.sousvide?'<button type="button" class="chip" data-sv="1" aria-pressed="'+svOnly+'">Sous vide</button>':'')+(S.petitdej||S.gouter?'<button type="button" class="chip" data-pdf="1" aria-pressed="'+pdOnly+'">Petits-déj et goûters</button>':'')+'</div>';
-  if(!list.length)h+='<div class="empty"><div class="e">🔎</div><b>Aucune recette</b>Essaie un autre mot ou retire un filtre.</div>';
+  if(!list.length)h+='<div class="empty"><div class="e">🔎</div><b>Aucune recette</b>'+(hidden?'Elles sont cachées par tes filtres : touche « Tout afficher ».':'Essaie un autre mot ou retire un filtre.')+'</div>';
   else{
     var cur=null;h+='<ul class="list">';
     list.forEach(function(r){
       if(isort!=="az"&&r.w!==cur){cur=r.w;h+='<li class="eyebrow" style="margin:10px 0 0">Semaine '+r.w+' · '+fdate(r.dim)+'</li>'}
       var on=sel.indexOf(r.id)>=0;
       var nv=notes[r.id];
-      h+='<li class="lrow'+(on?" on":"")+(nv===-1?" bad":"")+'" data-open="'+r.id+'"><span class="lic" style="'+tileStyle(r)+'">'+esc(r.ico)+'</span><span class="ltx"><b>'+esc(r.nom)+'</b><span>'+(nv===1?"À refaire · ":nv===-1?"À ne pas refaire · ":"")+esc(regOf(r).l)+' · '+dur(totalOf(r))+(r.congel?" · se congèle":"")+'</span></span>'+
+      h+='<li class="lrow'+(on?" on":"")+(nv===-1?" bad":"")+'" data-open="'+r.id+'"><span class="lic" style="'+tileStyle(r)+'">'+esc(r.ico)+'</span><span class="ltx"><b>'+esc(r.nom)+'</b><span>'+(nv===1?"À refaire · ":nv===-1?"À ne pas refaire · ":"")+esc(regOf(r).l)+' · '+dur(totalOf(r))+(r.congel?" · se congèle":"")+'</span>'+(MT[r.id]&&MT[r.id].length?'<em class="imatch">avec '+esc(MT[r.id].slice(0,4).join(", "))+'</em>':'')+'</span>'+
         '<button type="button" class="star" data-star="'+r.id+'" aria-pressed="'+!!fav[r.id]+'" aria-label="Favori">'+(fav[r.id]?"★":"☆")+'</button>'+
         '<button type="button" class="plus" data-tog="'+r.id+'" aria-pressed="'+on+'" aria-label="'+(on?"Retirer":"Ajouter")+'">'+(on?"✓":"+")+'</button></li>';
     });
@@ -1225,6 +1261,8 @@ document.addEventListener("click",function(ev){
   if((b=t.closest("[data-ireg]"))){ireg=b.getAttribute("data-ireg");render();return}
   if((b=t.closest("[data-week]"))){weekN=+b.getAttribute("data-week");render();return}
   if((b=t.closest("[data-fav]"))){favOnly=!favOnly;render();return}
+  if((b=t.closest("[data-isug]"))){var sn=b.getAttribute("data-isug"),ins=/\s/.test(sn)?'"'+sn+'"':sn;iq=iq.replace(/(^|\s)(-?)[^\s"]*$/,function(m0,sp,neg){return sp+neg+ins})+" ";render();var ii=$("iq");if(ii){ii.focus();try{ii.setSelectionRange(iq.length,iq.length)}catch(e){}}return}
+  if((b=t.closest("[data-iall]"))){isais="all";ireg="tous";favOnly=false;noteF="";protOnly=false;soupOnly=false;LS.set("prot",false);LS.set("soup",false);kamOnly=afOnly=svOnly=ctOnly=pdOnly=false;render();return}
   if((b=t.closest("[data-sais]"))){isais=b.getAttribute("data-sais");render();return}
   if((b=t.closest("[data-kam]"))){kamOnly=!kamOnly;render();return}
   if((b=t.closest("[data-pdf]"))){pdOnly=!pdOnly;render();return}
