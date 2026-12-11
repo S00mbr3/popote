@@ -2370,6 +2370,155 @@ BATCH.add({
    "servir": "Un ou deux cookies avec un fruit ou un verre de lait.",
    "rechauf": "Une semaine dans une boîte en métal ; se congèlent crus en boules, à cuire directement.",
    "astuce": "Pour des cookies plus moelleux, sortir les plaques quand le centre semble encore un peu cru."
+  },
+  {
+   "id": "s03-bobby-burns",
+   "nom": "Bobby Burns : scotch, vermouth rouge et Bénédictine",
+   "court": "Bobby Burns",
+   "reg": "vegan",
+   "type": "cocktail",
+   "ico": "🥃",
+   "cuisine": "écossaise",
+   "src": "D'après Mittie Hellmich, The Ultimate Bar Book",
+   "desc": "Le cousin écossais du Manhattan, adouci par une touche de Bénédictine aux épices : un cocktail d'hiver, au coin du feu.",
+   "base": 2,
+   "frigo": 0,
+   "congel": 0,
+   "saisons": [
+    "automne",
+    "hiver"
+   ],
+   "prot": 0,
+   "boost": {
+    "g": 0,
+    "t": "",
+    "ing": []
+   },
+   "sansalc": "Thé noir fumé (lapsang souchong) infusé fort et refroidi, allongé d'un peu de jus de raisin rouge et d'un trait de sirop d'érable, remué sur glace et servi avec le même zeste de citron.",
+   "ing": [
+    {
+     "q": 90,
+     "u": "ml",
+     "n": "whisky écossais",
+     "r": "boi",
+     "bar": "whisky écossais"
+    },
+    {
+     "q": 90,
+     "u": "ml",
+     "n": "vermouth rouge",
+     "r": "boi",
+     "bar": "vermouth rouge"
+    },
+    {
+     "q": 15,
+     "u": "ml",
+     "n": "Bénédictine",
+     "r": "boi",
+     "bar": "Bénédictine"
+    },
+    {
+     "q": 1,
+     "u": "",
+     "n": "citron jaune",
+     "r": "leg"
+    }
+   ],
+   "prep": [],
+   "etapes": [
+    {
+     "t": "Mettre deux coupes à cocktail au congélateur quelques minutes.",
+     "m": 1,
+     "a": 1,
+     "p": "plan"
+    },
+    {
+     "t": "Dans un verre à mélange rempli de glaçons, verser le whisky, le vermouth et la Bénédictine ; remuer environ 30 secondes, jusqu'à ce que le verre soit bien glacé.",
+     "m": 2,
+     "a": 1,
+     "p": "plan"
+    },
+    {
+     "t": "Filtrer dans les coupes froides, exprimer un zeste de citron au-dessus du verre puis le déposer dedans.",
+     "m": 1,
+     "a": 1,
+     "p": "plan"
+    }
+   ],
+   "servir": "Coupe à cocktail bien froide, zeste de citron.",
+   "rechauf": "",
+   "astuce": "Le livre le secoue ; remué, il reste limpide et soyeux. Un vermouth ouvert se garde au frigo, environ un mois : éventé, il rend le cocktail plat."
+  },
+  {
+   "id": "s03-suze-tonic-pamplemousse",
+   "nom": "Suze tonic au pamplemousse et romarin",
+   "court": "Suze tonic",
+   "reg": "vegan",
+   "type": "cocktail",
+   "ico": "🍹",
+   "cuisine": "française",
+   "desc": "L'apéritif peu alcoolisé de la semaine : l'amertume de la gentiane, le pamplemousse d'hiver et une branche de romarin froissée.",
+   "base": 2,
+   "frigo": 0,
+   "congel": 0,
+   "saisons": [
+    "automne",
+    "hiver",
+    "printemps"
+   ],
+   "prot": 0,
+   "boost": {
+    "g": 0,
+    "t": "",
+    "ing": []
+   },
+   "sansalc": "Le même verre sans Suze : jus de pamplemousse pressé, tonic et romarin ; l'amertume du tonic et du zeste de pamplemousse remplace la gentiane (pas d'Angostura, qui contient de l'alcool).",
+   "ing": [
+    {
+     "q": 80,
+     "u": "ml",
+     "n": "Suze",
+     "r": "boi",
+     "bar": "Suze"
+    },
+    {
+     "q": 300,
+     "u": "ml",
+     "n": "tonic",
+     "r": "boi",
+     "bar": "tonic"
+    },
+    {
+     "q": 1,
+     "u": "",
+     "n": "pamplemousse",
+     "r": "leg"
+    },
+    {
+     "q": 1,
+     "u": "botte",
+     "n": "romarin frais",
+     "r": "leg"
+    }
+   ],
+   "prep": [],
+   "etapes": [
+    {
+     "t": "Remplir deux grands verres de glaçons, verser 40 ml de Suze dans chacun et le jus d'un quart de pamplemousse.",
+     "m": 2,
+     "a": 1,
+     "p": "plan"
+    },
+    {
+     "t": "Compléter de tonic bien froid, remuer une seule fois pour garder les bulles, puis ajouter une branche de romarin froissée entre les doigts et une fine tranche de pamplemousse.",
+     "m": 1,
+     "a": 1,
+     "p": "plan"
+    }
+   ],
+   "servir": "Grand verre (tumbler haut) plein de glaçons, branche de romarin et tranche de pamplemousse.",
+   "rechauf": "",
+   "astuce": "Tonic et verres au frais : plus tout est froid, moins la glace fond et plus le cocktail reste vif."
   }
  ]
 });
