@@ -269,7 +269,20 @@ details.pantry .items{border-radius:0 0 14px 14px}
 .linkbtn{border:0;background:transparent;color:var(--soft);text-decoration:underline;font:inherit;font-size:.8rem;margin-top:8px;cursor:pointer;padding:0}
 .steps-ov{position:fixed;inset:0;z-index:50;background:var(--paper);overflow:auto;display:flex;flex-direction:column;padding-left:16px;padding-right:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 .steps-ov[hidden]{display:none}
-body.stepping .timers{z-index:60}
+body.stepping .timers{display:none}
+.steps-ov{padding-top:env(safe-area-inset-top)}
+.sx-tm{margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}.sx-tm[hidden]{display:none}
+.sx-tmh{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+.sx-ti{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--rule);border-left:6px solid var(--c);border-radius:14px;padding:6px 6px 6px 12px;min-width:0}
+.sx-ti.cur{border-color:var(--c);box-shadow:0 0 0 1px var(--c)}
+.sx-ti .tt{flex:1;min-width:0}
+.sx-tl{font-size:.85rem;font-weight:600;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sx-tl em{font-style:normal;color:var(--c);font-weight:700}
+.sx-tv{font-variant-numeric:tabular-nums;font-weight:800;font-size:1.7rem;line-height:1.15}
+.sx-ti:not(.cur) .sx-tv{font-size:1.25rem}.sx-ti:not(.cur) button{height:38px;min-width:40px}
+.sx-ti button{flex:none;border:0;background:var(--chip);color:var(--ink);border-radius:12px;min-width:46px;height:46px;font-weight:700;font-size:.95rem;cursor:pointer}
+.sx-ti.ring{background:var(--c);color:#fff;animation:pulse 1s infinite}.sx-ti.ring .sx-tl,.sx-ti.ring .sx-tl em{color:#fff}.sx-ti.ring button{background:rgba(255,255,255,.25);color:#fff}
+@media (prefers-reduced-motion:reduce){.sx-ti.ring{animation:none}}
 .sx-top{display:flex;align-items:center;gap:12px;padding:14px 0 8px;font-size:.95rem;color:var(--soft);font-weight:600}
 .sx-close{border:0;background:var(--chip);color:var(--ink);width:38px;height:38px;border-radius:50%;font-size:1rem;cursor:pointer}
 .sx-bar{height:6px;background:var(--chip);border-radius:3px;overflow:hidden}.sx-bar i{display:block;height:100%;background:var(--accent)}
@@ -362,7 +375,7 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 var LS={get:function(k,d){try{var v=localStorage.getItem("bdd_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
         set:function(k,v){try{localStorage.setItem("bdd_"+k,JSON.stringify(v))}catch(e){}}};
 
-var DEF={pers:2,port:6,soirs:5,midis:3,start:"10:00",cooks:1,oven:2,feux:4,acc:1,sport:0,kamado:1,airfryer:1,saison:"auto",enfant:1,naissance:"2025-08",petitdej:1,gouter:1,sousvide:0,cocktail:1,bar:[],barx:"",plac:[],placx:""};
+var DEF={pers:2,port:6,soirs:5,midis:3,start:"10:00",cooks:1,oven:2,feux:4,acc:1,sport:0,kamado:1,airfryer:1,saison:"auto",enfant:1,naissance:"2025-08",petitdej:1,gouter:1,sousvide:0,cocktail:1,frigo:0,bar:[],barx:"",plac:[],placx:""};
 var PLAC=[["Épices et herbes séchées", ["cumin", "graines de cumin", "paprika doux", "paprika fumé", "curcuma", "cannelle", "coriandre moulue", "graines de coriandre", "gingembre moulu", "garam masala", "curry en poudre", "ras el hanout", "cinq-épices", "piment d'Espelette", "piment en flocons", "piment d'Alep", "cardamome", "clou de girofle", "muscade", "safran", "sumac", "za'atar", "poivre de Sichuan", "graines de fenouil", "graines de moutarde", "feuilles de fenugrec séchées", "anis étoilé", "baies de genièvre", "citron noir séché", "herbes de Provence", "origan séché", "romarin séché", "menthe séchée", "extrait de vanille"]], ["Sauces et condiments", ["sauce soja", "sauce huître", "nuoc-mâm", "sauce Worcestershire", "vinaigre de riz", "huile de sésame", "mirin", "miso blanc", "gochujang", "pâte de curry rouge", "pâte de curry vert", "sriracha", "harissa", "tahini", "mélasse de grenade", "concentré de tomate", "citron confit", "câpres", "olives", "cornichons", "ketchup"]], ["Féculents et légumineuses", ["riz basmati", "riz jasmin", "riz rond", "pâtes sèches", "nouilles de riz", "nouilles ramen", "semoule de couscous", "boulgour", "polenta", "quinoa", "lentilles vertes", "lentilles corail", "pois cassés", "flocons d'avoine", "fécule de maïs", "chapelure", "panko"]], ["Conserves et bouillons", ["tomates concassées (400 g)", "passata", "pois chiches (400 g)", "haricots blancs (400 g)", "haricots rouges (400 g)", "haricots noirs (400 g)", "lait de coco (400 ml)", "maïs doux", "thon", "cube de bouillon de légumes", "cube de bouillon de volaille"]], ["Pâtisserie et sucré", ["sucre roux", "miel", "sirop d'érable", "levure chimique", "levure boulangère", "chocolat noir", "pépites de chocolat noir", "cacao en poudre", "poudre d'amandes", "amandes", "noisettes", "noix", "pistaches", "graines de sésame", "graines de courge", "raisins secs", "dattes", "abricots secs", "beurre de cacahuète"]], ["Divers", ["copeaux de bois de fumage", "sacs sous vide", "papier cuisson"]]];
 var BAR=[["Spiritueux", ["gin", "gin aromatisé", "vodka", "vodka aromatisée", "rhum blanc", "rhum ambré", "rhum brun", "rhum épicé", "rhum agricole", "cachaça", "tequila", "tequila reposado", "mezcal", "whisky écossais", "whisky tourbé", "whisky irlandais", "bourbon", "rye whiskey", "whisky japonais", "cognac", "armagnac", "brandy", "calvados", "pisco", "grappa", "kirsch", "eau-de-vie de fruit", "genièvre", "aquavit", "arak / ouzo", "saké", "soju"]], ["Liqueurs et amers", ["triple sec (Cointreau)", "Grand Marnier", "curaçao bleu", "Campari", "Aperol", "Picon", "Suze", "gentiane (Avèze)", "Cynar", "amaro", "Fernet-Branca", "Jägermeister", "Chartreuse verte", "Chartreuse jaune", "Bénédictine", "Strega", "Galliano", "génépi", "Drambuie", "amaretto", "liqueur de noisette", "liqueur de café", "Baileys", "liqueur de coco (Malibu)", "Licor 43", "liqueur de sureau", "liqueur de poire", "liqueur de gingembre", "marasquin", "limoncello", "crème de cassis", "crème de mûre", "crème de framboise", "crème de pêche", "crème de violette", "crème de menthe", "crème de cacao", "pastis", "absinthe", "Pimm's"]], ["Vins et apéritifs", ["vermouth rouge", "vermouth dry", "vermouth blanc", "Lillet blanc", "Cocchi Americano", "Byrrh", "porto", "porto blanc", "xérès", "Pineau des Charentes", "vin effervescent", "vin blanc sec", "vin rouge", "cidre", "bière blonde"]], ["Bitters et sirops", ["Angostura", "bitter orange", "Peychaud's", "bitter chocolat", "sirop de sucre de canne", "sirop d'orgeat", "grenadine", "sirop d'agave", "sirop d'érable", "sirop de gingembre", "sirop de framboise", "sirop de vanille", "sirop de menthe", "falernum"]], ["Softs et jus", ["eau gazeuse", "tonic", "ginger beer", "ginger ale", "cola", "limonade", "bitter lemon", "soda pamplemousse", "soda à l'orange", "jus d'orange", "jus de pomme", "jus de cranberry", "jus d'ananas", "jus de pamplemousse", "jus de tomate", "eau de coco", "café (espresso)"]]];
 function placList(){return (S.plac||[]).concat(String(S.placx||"").split(",")).map(function(x){return norm(String(x).trim())}).filter(Boolean)}
@@ -666,7 +679,7 @@ function renderSemaine(){
   if(!BATCH.weeks.length){el.innerHTML='<div class="empty"><div class="e">🍳</div><b>Aucune recette pour l\'instant</b>La première proposition arrive bientôt.</div>';return}
   var w=BATCH.weeks.filter(function(x){return x.n===weekN})[0];
   var last=BATCH.weeks[BATCH.weeks.length-1];
-  var h=todayHTML()+frigoHTML();
+  var h=todayHTML()+(S.frigo?frigoHTML():"");
   if(BATCH.weeks.length>1)h+='<div class="chips" style="margin-top:6px">'+BATCH.weeks.slice().reverse().map(function(x){return '<button type="button" class="chip" data-week="'+x.n+'" aria-pressed="'+(x.n===weekN)+'">'+(x===last?"Cette semaine":"S"+x.n+" · "+fdate(x.dim))+'</button>'}).join("")+'</div>';
   h+='<div class="eyebrow" style="margin-top:12px">Semaine '+w.n+' · dimanche '+fdate(w.dim,true)+(w.saison?' · '+esc(saisLabel(w.saison)):'')+'</div><h2 class="title">'+esc(w.titre)+'</h2><p class="lede">'+esc(w.intro)+'</p>';
   h+='<div class="chips" style="margin-top:14px">'+regChips(reg,"data-reg")+protChip()+soupChip()+'</div>';
@@ -884,8 +897,8 @@ function showSheet(h,id){$("sheetIn").innerHTML='<div class="grab"></div>'+h;she
 function closeSheet(){$("sheet").classList.remove("open");$("shade").classList.remove("open");document.body.classList.remove("lock");sheetId=null}
 
 /* ---------- Réglages ---------- */
-var SETS=[["pers","Personnes",1,6,"par repas"],["port","Portions par plat",2,12,"quantités recalculées"],["soirs","Soirs à couvrir",0,7,"du lundi au…"],["midis","Midis à couvrir",0,7,"du lundi au…"],["cooks","En cuisine",1,2,"cuisiniers en même temps"],["feux","Feux",2,6,"plaques disponibles"],["oven","Four",1,2,"plats en même temps"],["acc","Accompagnements",0,1,"riz, salade… dans les courses"],["sport","Version sportive",0,1,"plus de protéines dans chaque plat"],["kamado","Kamado / barbecue",0,1,"recettes de cuisson lente au kamado"],["airfryer","Air fryer",0,1,"recettes et réchauffage à l'air fryer"],["sousvide","Cuisson sous vide",0,1,"thermoplongeur et machine sous vide"],["cocktail","Cocktails",0,1,"2 cocktails par semaine avec ton bar"],["enfant","Enfant à table",0,1,"conseils d'adaptation par recette"],["petitdej","Petits-déjeuners",0,1,"2 recettes à préparer d'avance chaque semaine"],["gouter","Goûters et douceurs",0,1,"gâteaux, cakes et douceurs chaque semaine"]];
-function outv(k){return k==="acc"||k==="sport"||k==="kamado"||k==="airfryer"||k==="enfant"||k==="petitdej"||k==="gouter"||k==="sousvide"||k==="cocktail"?(S[k]?"oui":"non"):S[k]}
+var SETS=[["pers","Personnes",1,6,"par repas"],["port","Portions par plat",2,12,"quantités recalculées"],["soirs","Soirs à couvrir",0,7,"du lundi au…"],["midis","Midis à couvrir",0,7,"du lundi au…"],["cooks","En cuisine",1,2,"cuisiniers en même temps"],["feux","Feux",2,6,"plaques disponibles"],["oven","Four",1,2,"plats en même temps"],["acc","Accompagnements",0,1,"riz, salade… dans les courses"],["sport","Version sportive",0,1,"plus de protéines dans chaque plat"],["kamado","Kamado / barbecue",0,1,"recettes de cuisson lente au kamado"],["airfryer","Air fryer",0,1,"recettes et réchauffage à l'air fryer"],["sousvide","Cuisson sous vide",0,1,"thermoplongeur et machine sous vide"],["cocktail","Cocktails",0,1,"2 cocktails par semaine avec ton bar"],["frigo","Mon frigo",0,1,"portions restantes et dates limites sur l'écran Semaine"],["enfant","Enfant à table",0,1,"conseils d'adaptation par recette"],["petitdej","Petits-déjeuners",0,1,"2 recettes à préparer d'avance chaque semaine"],["gouter","Goûters et douceurs",0,1,"gâteaux, cakes et douceurs chaque semaine"]];
+function outv(k){return k==="acc"||k==="sport"||k==="kamado"||k==="airfryer"||k==="enfant"||k==="petitdej"||k==="gouter"||k==="sousvide"||k==="cocktail"||k==="frigo"?(S[k]?"oui":"non"):S[k]}
 function openSettings(){
   var h='<div class="sbody" style="padding-top:18px"><h2>Réglages</h2><p class="lede">Ils s\'appliquent aux quantités, à la liste de courses et au plan.</p><div style="margin-top:10px">'+
   SETS.map(function(s){return '<div class="set"><label>'+s[1]+'<small>'+s[4]+'</small></label><div class="step"><button type="button" data-inc="'+s[0]+'" data-d="-1" aria-label="Moins">−</button><output id="o_'+s[0]+'">'+outv(s[0])+'</output><button type="button" data-inc="'+s[0]+'" data-d="1" aria-label="Plus">+</button></div></div>'}).join("")+
@@ -931,6 +944,7 @@ var T=(function(){
   function fmt(ms){var s=Math.max(0,Math.ceil(ms/1000)),m=Math.floor(s/60),x=s%60;return (m>=60?Math.floor(m/60)+":"+(m%60<10?"0":"")+(m%60):m)+":"+(x<10?"0":"")+x}
   function draw(){
     var el=$("timers");
+    drawStepTimers();
     if(!list.length){el.hidden=true;el.innerHTML="";document.body.style.paddingTop="";wake(false);return}
     el.hidden=false;var now=Date.now();
     el.innerHTML=list.map(function(t){var left=t.end-now,ring=left<=0;
@@ -950,7 +964,7 @@ var T=(function(){
   function act(id,a){var t=list.filter(function(x){return x.id===id})[0];if(!t)return;
     if(a==="plus"){t.end+=60000}else{list=list.filter(function(x){return x!==t})}save();run()}
   if(list.length)run();
-  return{add:add,act:act};
+  return{add:add,act:act,list:function(){return list},fmt:fmt};
 })();
 
 /* ---------- Mode pas à pas ---------- */
@@ -966,21 +980,32 @@ function stepInfo(it){
   return{who:who,c:c,tx:tx,sub:sub,a:n.a,m:n.m,id:n.id,lab:lab,timer:n.m>=3&&n.kind!=="prep"};
 }
 function stepWake(on){try{if(on&&!stepWL&&navigator.wakeLock)navigator.wakeLock.request("screen").then(function(w){stepWL=w},function(){});if(!on&&stepWL){stepWL.release();stepWL=null}}catch(e){}}
-function openSteps(){if(!sel.length)return;$("steps").hidden=false;document.body.classList.add("lock","stepping");stepWake(true);drawSteps();if(!stepIv)stepIv=setInterval(function(){var el=$("steps"),tm=$("timers");if(el&&!el.hidden)el.style.paddingTop=(tm.hidden?0:tm.offsetHeight)+"px"},1000)}
+function openSteps(){if(!sel.length)return;$("steps").hidden=false;document.body.classList.add("lock","stepping");stepWake(true);drawSteps();if(!stepIv)stepIv=setInterval(drawStepTimers,1000)}
 function closeSteps(){$("steps").hidden=true;document.body.classList.remove("lock","stepping");stepWake(false);if(stepIv){clearInterval(stepIv);stepIv=null}render()}
 function drawSteps(){
   var el=$("steps"),its=stepItems();if(!its.length){closeSteps();return}
   if(stepI>=its.length)stepI=its.length-1;if(stepI<0)stepI=0;LS.set("stepi",stepI);
   var it=its[stepI],I=stepInfo(it),d=I.a&&done[I.id];
   if(I.timer&&!I.a&&!stepAuto[I.id]){stepAuto[I.id]=1;T.add(I.lab,I.m,I.c)}
-  var nx=its.slice(stepI+1,stepI+3).map(stepInfo),tm=$("timers");
-  el.style.paddingTop=(tm.hidden?0:tm.offsetHeight)+"px";
+  var nx=its.slice(stepI+1,stepI+3).map(stepInfo);
   el.innerHTML='<div class="sx-top"><button type="button" class="sx-close" data-sx="close" aria-label="Fermer">✕</button><span>Étape '+(stepI+1)+' / '+its.length+' · '+clock(it.s)+'</span></div>'+
     '<div class="sx-bar"><i style="width:'+((stepI+1)/its.length*100)+'%"></i></div>'+
+    '<div class="sx-tm" id="sxTm" data-lab="'+esc(I.lab||"")+'" hidden></div>'+
     '<div class="sx-card'+(d?" done":"")+'" style="--c:'+esc(I.c)+'"'+(I.a?' data-sx="done"':'')+'><div class="sx-who">'+esc(I.who)+(I.a?'':' · cuit tout seul')+'</div><div class="sx-tx">'+esc(I.tx)+'</div><div class="sx-sub">'+esc(I.sub)+'</div>'+
-    (I.timer?(I.a?tbtn(I.lab,I.m,I.c):'<p class="sx-auto">Minuteur lancé automatiquement.</p>'):'')+(I.a?'<p class="sx-hint">'+(d?'Fait. ':'')+'Touche la carte pour la cocher.</p>':'')+'</div>'+
+    (I.timer?(I.a?tbtn(I.lab,I.m,I.c):'<p class="sx-auto">Minuteur lancé automatiquement, il tourne juste au-dessus.</p>'):'')+(I.a?'<p class="sx-hint">'+(d?'Fait. ':'')+'Touche la carte pour la cocher.</p>':'')+'</div>'+
     (nx.length?'<div class="sx-next"><span>Ensuite</span>'+nx.map(function(n){return '<div style="--c:'+esc(n.c)+'"><b>'+esc(n.who)+'</b> '+esc(n.tx)+'</div>'}).join("")+'</div>':'<div class="sx-next"><span>Ensuite</span><div><b>Terminé</b> Tout est en boîtes.</div></div>')+
     '<div class="sx-nav"><button type="button" class="btn ghost" data-sx="prev"'+(stepI?'':' disabled')+'>‹ Précédent</button><button type="button" class="btn" data-sx="next">'+(stepI<its.length-1?(I.a&&!d?'Fait, suivant ›':'Suivant ›'):'Terminer')+'</button></div>';
+  drawStepTimers();
+}
+function drawStepTimers(){
+  var box=document.getElementById("sxTm");if(!box||typeof T==="undefined")return;
+  var L=T.list().slice(),now=Date.now(),cur=box.getAttribute("data-lab")||"";
+  if(!L.length){box.hidden=true;box.innerHTML="";return}
+  L.sort(function(a,b){return (a.label===cur?-1:0)-(b.label===cur?-1:0)||a.end-b.end});
+  box.hidden=false;
+  box.innerHTML='<div class="sx-tmh">Minuteurs en cours ('+L.length+')</div>'+L.map(function(t){var left=t.end-now,ring=left<=0,me=t.label===cur;
+    return '<div class="sx-ti'+(ring?" ring":"")+(me?" cur":"")+'" style="--c:'+esc(t.c||"#e0482c")+'"><div class="tt"><div class="sx-tl">'+(me?'<em>Cette étape</em> · ':'')+esc(t.label)+'</div><div class="sx-tv">'+(ring?"Terminé":T.fmt(left))+'</div></div>'+
+      (ring?'<button type="button" data-tx="'+t.id+'" data-ta="ok">OK</button>':'<button type="button" data-tx="'+t.id+'" data-ta="plus">+1</button><button type="button" data-tx="'+t.id+'" data-ta="del" aria-label="Arrêter">✕</button>')+'</div>'}).join("");
 }
 function stepGo(a){var its=stepItems(),I=its[stepI]?stepInfo(its[stepI]):null;
   if(a==="done"&&I&&I.a){if(done[I.id])delete done[I.id];else done[I.id]=1;save();drawSteps();return}
