@@ -52,6 +52,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,7vw,2
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1px solid var(--rule);background:var(--card);border-radius:999px;padding:7px 14px;font-size:.9rem;font-weight:500;white-space:nowrap}
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.chip.clean{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:700}
 .chip.mine{border-style:dashed}.chip.mine[aria-pressed="true"]{border-style:solid}.chip.pdel{border-style:dashed;border-color:var(--accent);color:var(--accent)}.chip.poff{opacity:.35}
 .padd{margin:2px 0 12px}.padd input{font-size:.9rem;padding:8px 12px}.padd button{min-width:40px}
 .chip.buy,.chip.buy[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
@@ -917,10 +918,13 @@ function renderRecettes(){
 
 /* ---------- Rendu : Courses ---------- */
 function emptySel(what){return '<div class="empty"><div class="e">🧺</div><b>Aucun plat choisi</b>Choisis tes plats dans la proposition de la semaine ou dans l\'index, '+what+'<div class="row" style="justify-content:center;margin-top:14px"><button class="btn small" type="button" data-view="semaine">Proposition de la semaine</button><button class="btn small ghost" type="button" data-view="recettes">Index</button></div></div>'}
-function itemHTML(e){var on=!!chk[e.k];
-  if(!e.pm&&!e.pl&&!e.bar&&["epi","con","pla","sur"].indexOf(e.r)>=0)return '<div class="item pv'+(on?" done":"")+'"><label class="pvl"><input type="checkbox" data-chk="'+esc(e.k)+'"'+(on?" checked":"")+'><span class="nm">'+esc(e.n)+'<small>'+esc(e.from.join(" · "))+'</small></span></label><span class="qt">'+esc(qty(e.q,e.u,true))+'</span><button type="button" class="miss" data-toplac="'+esc(e.k)+'" title="Il en restera : le garder au placard">+ Placard</button></div>';
-  if(e.pm)return '<div class="item pv'+(on?" done":"")+'"><label class="pvl"><input type="checkbox" data-chk="'+esc(e.k)+'"'+(on?" checked":"")+'><span class="nm">'+esc(e.n)+'<small>'+esc(e.from.join(" · "))+' · <b class="rest">à racheter pour le placard</b></small></span></label><span class="qt">'+esc(qty(e.q,e.u,true))+'</span><button type="button" class="miss" data-unmiss="'+esc(e.k)+'">J\'en ai</button></div>';
-  return '<label class="item'+(on?" done":"")+'"><input type="checkbox" data-chk="'+esc(e.k)+'"'+(on?" checked":"")+'><span class="nm">'+esc(e.n)+'<small>'+esc(e.from.join(" · "))+(leftOf(e)?' · <b class="rest">'+esc(leftOf(e))+'</b>':'')+'</small></span><span class="qt">'+esc(qty(e.q,e.u,true))+'</span></label>'}
+function eMore(e){var v=chk[e.k];return typeof v==="number"&&v<0&&eSt(e)===0}
+function eQ(e){var v=chk[e.k];return eMore(e)?Math.max(0,(e.q||0)+v+1e-6):e.q}
+function eSt(e){var v=chk[e.k];if(!v)return 0;if(typeof v==="number"&&v<0)return (e.q||0)>(-v)+1e-6?0:3;return 1}
+function itemHTML(e){var on=eSt(e)===1;
+  if(!e.pm&&!e.pl&&!e.bar&&["epi","con","pla","sur"].indexOf(e.r)>=0)return '<div class="item pv'+(on?" done":"")+'"><label class="pvl"><input type="checkbox" data-chk="'+esc(e.k)+'"'+(on?" checked":"")+'><span class="nm">'+esc(e.n)+'<small>'+esc(e.from.join(" · "))+(eMore(e)?' · <b class="rest">en plus de ce qui a été acheté</b>':'')+'</small></span></label><span class="qt">'+esc(qty(eQ(e),e.u,true))+'</span><button type="button" class="miss" data-toplac="'+esc(e.k)+'" title="Il en restera : le garder au placard">+ Placard</button></div>';
+  if(e.pm)return '<div class="item pv'+(on?" done":"")+'"><label class="pvl"><input type="checkbox" data-chk="'+esc(e.k)+'"'+(on?" checked":"")+'><span class="nm">'+esc(e.n)+'<small>'+esc(e.from.join(" · "))+' · <b class="rest">à racheter pour le placard</b></small></span></label><span class="qt">'+esc(qty(eQ(e),e.u,true))+'</span><button type="button" class="miss" data-unmiss="'+esc(e.k)+'">J\'en ai</button></div>';
+  return '<label class="item'+(on?" done":"")+'"><input type="checkbox" data-chk="'+esc(e.k)+'"'+(on?" checked":"")+'><span class="nm">'+esc(e.n)+'<small>'+esc(e.from.join(" · "))+(leftOf(e)?' · <b class="rest">'+esc(leftOf(e))+'</b>':'')+'</small></span><span class="qt">'+esc(qty(eQ(e),e.u,true))+'</span></label>'}
 function csegHTML(){var T=[["rec","Liste",recLeft()+quotLeft()],["quo","Habituels",0],["plac","Placard",0],["bar","Bar",0]];
   return '<div class="cseg" role="tablist">'+T.map(function(t){return '<button type="button" role="tab" data-cv="'+t[0]+'" aria-pressed="'+((cview===t[0])||(t[0]==="rec"&&["quo","plac","bar"].indexOf(cview)<0))+'">'+t[1]+(t[2]?' <b>'+t[2]+'</b>':'')+'</button>'}).join("")+'</div>'}
 /* ---------- Inventaires : Placard et Bar (onglets de Courses) ---------- */
@@ -952,23 +956,23 @@ function invFilter(kind){var q=norm(pq[kind]||"").trim(),qw=q?wnorm(q):"",el=$("
   el.querySelectorAll('details.pgrp[data-pg^="'+kind+'"]').forEach(function(d){if(d.getAttribute("data-pg")===kind+"x")return;var any=false;
     d.querySelectorAll(".barwrap .chip[data-k]").forEach(function(c){var ok=!q||wnorm(c.getAttribute("data-k")).indexOf(qw)>=0;c.hidden=!ok;if(ok)any=true});
     d.hidden=!any;if(q)d.open=true;else d.open=!!popen[d.getAttribute("data-pg")]||ponly[kind]})}
-function recLeft(){return sel.length?shopping(sel).filter(function(e){return !e.pl&&!e.plac&&!chk[e.k]}).length:0}
+function recLeft(){return sel.length?shopping(sel).filter(function(e){return !e.pl&&!e.plac&&eSt(e)===0}).length:0}
 function qItemHTML(x,i){var hab=x.g&&x.g!=="div"&&QUOT.some(function(g){return g[0]===x.g});
   return '<label class="item'+(x.c?" done":"")+'"><input type="checkbox" data-qchk="'+i+'"'+(x.c?" checked":"")+'><span class="nm">'+esc(x.t)+'<small>'+(x.g==="plac"?"à racheter (placard)":hab?"quotidien":"ajouté")+'</small></span><button type="button" class="xdel" data-qdel="'+i+'" aria-label="Retirer de la liste">✕</button></label>'}
 function listHTML(){
-  var items=sel.length?shopping(sel):[],main=items.filter(function(e){return !e.pl&&!e.plac}),pan=items.filter(function(e){return e.pl}),plc=items.filter(function(e){return e.plac});
-  var tot=main.length+quot.length,nd=main.filter(function(e){return chk[e.k]}).length+quot.filter(function(x){return x.c}).length,h='';
+  var items=sel.length?shopping(sel):[],main=items.filter(function(e){return !e.pl&&!e.plac&&eSt(e)!==3}),pan=items.filter(function(e){return e.pl}),plc=items.filter(function(e){return e.plac&&eSt(e)!==3});
+  var tot=main.length+quot.length,nd=main.filter(function(e){return eSt(e)===1}).length+quot.filter(function(x){return x.c}).length,npc=plc.filter(function(e){return eSt(e)===1}).length,h='';
   var qa='<form class="addrow" id="qaForm"><input id="qaIn" placeholder="J\'ajoute… (rangé dans son rayon)" autocomplete="off" enterkeyhint="done" maxlength="80"><select id="qaR" aria-label="Rayon"><option value="">Rayon auto</option>'+rayOrder().map(function(r){return '<option value="'+r[0]+'">'+esc(r[1])+'</option>'}).join("")+'</select><button class="btn small" type="submit" aria-label="Ajouter">+</button></form>';
   if(!tot&&!plc.length)return '<div class="empty" style="padding:22px 10px"><div class="e">🛒</div><b>Liste vide</b>Choisis des plats dans la semaine, touche tes produits dans « Habituels », ou ajoute ici ce qu\'il te faut.<div class="row" style="justify-content:center;margin-top:14px"><button class="btn small" type="button" data-view="semaine">Semaine</button><button class="btn small ghost" type="button" data-cv="quo">Habituels</button></div></div>'+qa;
   h+='<div class="prog"><div class="pt"><b>'+nd+'</b> / '+tot+' pris'+(sel.length?' · '+platsSel().length+' plat'+(platsSel().length>1?"s":"")+' de '+S.port+' portions':'')+'</div><div class="pb"><i style="width:'+(tot?Math.round(nd/tot*100):0)+'%"></i></div></div>';
-  h+='<div class="chips" style="margin-top:10px"><button type="button" class="chip" data-hidedone="1" aria-pressed="'+hideDone+'">Masquer les pris</button><button type="button" class="chip" data-cwake="1" aria-pressed="'+cwake+'">Écran allumé</button><button type="button" class="chip" data-act="rayo">Ordre des rayons</button></div>';
+  h+='<div class="chips" style="margin-top:10px">'+(nd+npc?'<button type="button" class="chip clean" data-act="clean">🧹 Nettoyer les pris ('+(nd+npc)+')</button>':'')+'<button type="button" class="chip" data-hidedone="1" aria-pressed="'+hideDone+'">Masquer les pris</button><button type="button" class="chip" data-cwake="1" aria-pressed="'+cwake+'">Écran allumé</button><button type="button" class="chip" data-act="rayo">Ordre des rayons</button></div>';
   h+=qa;
   if(sel.length)h+='<div class="forbar">'+sel.map(function(id){var r=R[id];return '<span class="pill" data-open="'+id+'" style="cursor:pointer">'+esc(r.ico)+' '+esc(r.court)+'</span>'}).join("")+'</div>';
-  if(plc.length){var pn=plc.filter(function(e){return !chk[e.k]}).length;plc.sort(function(a,b){return a.n.localeCompare(b.n,"fr")});
-    h+='<details class="ray pvchk"'+(pn?' open':'')+'><summary><h4><span>Avant de partir : vérifier le placard</span><span>'+(pn?pn:"✓")+'</span></h4></summary><p class="note" style="margin:0 14px 8px">Coche si il en reste assez, sinon « Il en manque » : il passe dans son rayon.</p><div class="items">'+plc.map(function(e){var on=!!chk[e.k];return '<div class="item pv'+(on?" done":"")+'"><label class="pvl"><input type="checkbox" data-chk="'+esc(e.k)+'"'+(on?" checked":"")+'><span class="nm">'+esc(e.n)+'<small>'+esc(e.from.join(" · "))+'</small></span></label><span class="qt">'+esc(qty(e.q,e.u,true))+'</span><button type="button" class="miss" data-miss="'+esc(e.k)+'">Il en manque</button></div>'}).join("")+'</div></details>'}
+  if(plc.length){var pn=plc.filter(function(e){return eSt(e)===0}).length;plc.sort(function(a,b){return a.n.localeCompare(b.n,"fr")});
+    h+='<details class="ray pvchk"'+(pn?' open':'')+'><summary><h4><span>Avant de partir : vérifier le placard</span><span>'+(pn?pn:"✓")+'</span></h4></summary><p class="note" style="margin:0 14px 8px">Coche si il en reste assez, sinon « Il en manque » : il passe dans son rayon.</p><div class="items">'+plc.map(function(e){var on=eSt(e)===1;return '<div class="item pv'+(on?" done":"")+'"><label class="pvl"><input type="checkbox" data-chk="'+esc(e.k)+'"'+(on?" checked":"")+'><span class="nm">'+esc(e.n)+'<small>'+esc(e.from.join(" · "))+'</small></span></label><span class="qt">'+esc(qty(e.q,e.u,true))+'</span><button type="button" class="miss" data-miss="'+esc(e.k)+'">Il en manque</button></div>'}).join("")+'</div></details>'}
   var hid=0;
   rayOrder().forEach(function(ry){
-    var A=main.filter(function(e){return e.r===ry[0]}).map(function(e){return{d:!!chk[e.k],n:e.n,h:itemHTML(e)}})
+    var A=main.filter(function(e){return e.r===ry[0]}).map(function(e){return{d:eSt(e)===1,n:e.n,h:itemHTML(e)}})
       .concat(quot.map(function(x,i){return{x:x,i:i}}).filter(function(o){return qRay(o.x)===ry[0]}).map(function(o){return{d:!!o.x.c,n:o.x.t,h:qItemHTML(o.x,o.i)}}));
     if(!A.length)return;var left=A.filter(function(a){return !a.d}).length,V=hideDone?A.filter(function(a){return !a.d}):A;hid+=A.length-V.length;if(!V.length)return;
     V.sort(function(a,b){return (a.d-b.d)||a.n.localeCompare(b.n,"fr")});
@@ -977,8 +981,8 @@ function listHTML(){
   var pbar=pan.filter(function(e){return e.bar});pan=pan.filter(function(e){return !e.bar});
   if(pbar.length)h+='<p class="basics">Au bar (déjà là) : '+esc(pbar.map(function(e){return e.n}).join(", "))+'.</p>';
   if(pan.length)h+='<p class="basics">Non listés, supposés à la maison : '+esc(pan.map(function(e){return e.n}).sort(function(a,b){return a.localeCompare(b,"fr")}).join(", "))+'.</p>';
-  h+='<div class="tools"><button class="btn small" type="button" data-act="copy">Copier la liste</button>'+(quot.some(function(x){return x.c})?'<button class="btn small" type="button" data-act="qdone">Courses terminées</button>':'')+'<button class="btn small ghost" type="button" data-act="uncheck">Tout décocher</button>'+(sel.length?'<button class="btn small ghost" type="button" data-act="clearsel">Vider la sélection</button>':'')+'</div>';
-  if(quot.some(function(x){return x.c}))h+='<p class="basics">« Courses terminées » retire de la liste les produits du quotidien et les ajouts que tu as pris. Les produits des recettes restent cochés pour la semaine.</p>';
+  h+='<div class="tools"><button class="btn small" type="button" data-act="copy">Copier la liste</button>'+(nd+npc?'<button class="btn small" type="button" data-act="clean">Nettoyer les pris ('+(nd+npc)+')</button>':'')+'<button class="btn small ghost" type="button" data-act="uncheck">Tout décocher</button>'+(sel.length?'<button class="btn small ghost" type="button" data-act="clearsel">Vider la sélection</button>':'')+'</div>';
+  if(nd+npc)h+='<p class="basics">« Nettoyer les pris » retire de la liste tout ce qui est coché. Ce qui n\'est pas encore pris et les recettes de la semaine restent. Si une recette ajoutée plus tard redemande un produit nettoyé, il revient dans la liste.</p>';
   return h;
 }
 function renderCourses(){
@@ -1012,8 +1016,8 @@ function quotHTML(){
 }
 function listText(){
   var items=sel.length?shopping(sel):[],out=[sel.length?"Courses · "+sel.map(function(id){return R[id].court}).join(", "):"Courses",""];
-  var pv=items.filter(function(e){return e.plac&&!chk[e.k]});if(pv.length){out.push("À VÉRIFIER AU PLACARD");pv.forEach(function(e){out.push("- "+e.n+(e.q?" : "+qty(e.q,e.u,true):""))});out.push("")}
-  rayOrder().forEach(function(ry){var a=items.filter(function(e){return e.r===ry[0]&&!e.pl&&!e.plac&&!chk[e.k]}).map(function(e){return "- "+e.n+(e.q?" : "+qty(e.q,e.u,true):"")});
+  var pv=items.filter(function(e){return e.plac&&eSt(e)===0});if(pv.length){out.push("À VÉRIFIER AU PLACARD");pv.forEach(function(e){out.push("- "+e.n+(e.q?" : "+qty(e.q,e.u,true):""))});out.push("")}
+  rayOrder().forEach(function(ry){var a=items.filter(function(e){return e.r===ry[0]&&!e.pl&&!e.plac&&eSt(e)===0}).map(function(e){var q=eQ(e);return "- "+e.n+(q?" : "+qty(q,e.u,true):"")});
     quot.forEach(function(x){if(!x.c&&qRay(x)===ry[0])a.push("- "+x.t)});if(!a.length)return;a.sort(function(x,y){return x.localeCompare(y,"fr")});out.push(ry[1].toUpperCase());out=out.concat(a);out.push("")});
   return out.join("\n").trim();
 }
@@ -1387,6 +1391,9 @@ document.addEventListener("click",function(ev){
   if((b=t.closest("[data-act]"))){var a=b.getAttribute("data-act");
     if(a==="copy"){var txt=listText();(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){toast("Liste copiée")},function(){var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Liste copiée")}catch(e){}ta.remove()})}
     if(a==="uncheck"){Object.keys(chk).forEach(function(k){tick("r:"+k)});chk={};pmiss={};quot.forEach(function(x){if(x.c){x.c=0;tick(qk(x.t))}});save();render()}
+    if(a==="clean"){var nr=0,nq2=0;(sel.length?shopping(sel):[]).forEach(function(e){if(!e.pl&&eSt(e)===1){chk[e.k]=-(e.q||0)-1e-6;tick("r:"+e.k);nr++}});
+      quot=quot.filter(function(x){if(x.c){qRemove(x);nq2++;return false}return true});
+      var nt=nr+nq2;save();render();window.scrollTo(0,0);toast(nt?nt+" produit"+(nt>1?"s":"")+" retiré"+(nt>1?"s":"")+" de la liste":"Rien à nettoyer")}
     if(a==="qdone"){var nq=0;quot=quot.filter(function(x){if(x.c){qRemove(x);nq++;return false}return true});save();render();toast(nq+" produit"+(nq>1?"s":"")+" pris retiré"+(nq>1?"s":"")+" de la liste")}
     if(a==="rayo")openRayo();
     if(a==="rayook"){closeSheet();render()}
@@ -1451,7 +1458,7 @@ function batch(start){var ids=[];for(var i=0;i<6;i++)ids.push(start+i);
 window.__bdd={save:save,openSettings:openSettings,openRecipe:openRecipe,getS:function(){return S},plan:plan,meals:meals,shopping:shopping,qty:qty,rebuild:rebuild,render:render,go:go,get sel(){return sel},set sel(v){sel=v;cache={}}};
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 batch(1).then(function(){rebuild();
-  try{var wd=new Date().getDay();if(platsSel().length){if(wd===0)view="cuisine";else if((wd===5||wd===6)&&shopping(sel).some(function(e){return !e.pl&&!chk[e.k]}))view="courses";else view="semaine"}}catch(e){}
+  try{var wd=new Date().getDay();if(platsSel().length){if(wd===0)view="cuisine";else if((wd===5||wd===6)&&shopping(sel).some(function(e){return !e.pl&&eSt(e)===0}))view="courses";else view="semaine"}}catch(e){}
   render();sync.start()});
 })();
 </script>
