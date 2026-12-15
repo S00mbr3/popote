@@ -1459,11 +1459,14 @@ window.__bdd={save:save,openSettings:openSettings,openRecipe:openRecipe,getS:fun
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 batch(1).then(function(){rebuild();
   try{var wd=new Date().getDay();if(platsSel().length){if(wd===0)view="cuisine";else if((wd===5||wd===6)&&shopping(sel).some(function(e){return !e.pl&&eSt(e)===0}))view="courses";else view="semaine"}}catch(e){}
-  hashView();render();sync.start()});
-/* lien direct vers un onglet : …/popote/#courses, #cuisine, #semaine, #recettes (utilisé par le widget) */
-function hashView(){var m=location.hash.match(/^#(semaine|recettes|courses|cuisine)$/);if(!m)return false;view=m[1];if(view==="courses"){cview="rec";LS.set("cview",cview)}
+  hashView();render();if(hashRecipe){openRecipe(hashRecipe);hashRecipe=null}sync.start()});
+/* liens directs (utilisés par le widget) : …/popote/#courses, #cuisine, #semaine, #recettes, ou #r=<id> pour ouvrir une recette */
+var hashRecipe=null;
+function hashView(){var m=location.hash.match(/^#(semaine|recettes|courses|cuisine)$/),r=location.hash.match(/^#r=([A-Za-z0-9_-]+)$/);if(!m&&!r)return false;
+  if(m){view=m[1];if(view==="courses"){cview="rec";LS.set("cview",cview)}}
+  if(r&&R[r[1]]){if(!m)view="semaine";hashRecipe=r[1]}
   try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}return true}
-window.addEventListener("hashchange",function(){if(hashView()){closeSheet();render();window.scrollTo(0,0)}});
+window.addEventListener("hashchange",function(){if(hashView()){closeSheet();render();window.scrollTo(0,0);if(hashRecipe){openRecipe(hashRecipe);hashRecipe=null}}});
 })();
 </script>
 </body>
