@@ -94,6 +94,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,7vw,2
 .spec{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--band);color:#fff;border:0;border-radius:18px;padding:14px 16px;margin-top:14px}.spec .e{font-size:1.9rem;line-height:1}.spec b{display:block;font-family:var(--display);font-size:1.05rem;line-height:1.2}.spec small{color:#bcd3c6;font-size:.84rem}.spec i{margin-left:auto;font-style:normal;font-size:1.4rem}
 .chip.fete{border-color:var(--accent);color:var(--accent);font-weight:700}.chip.fete[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .menu4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}@media (max-width:420px){.menu4{grid-template-columns:repeat(3,1fr)}}
+.spl{display:grid;gap:8px;margin:0;padding:0;list-style:none}.spl .ltx em{display:block;font-style:normal;font-size:.8rem;line-height:1.35;color:var(--soft);margin-top:1px}.spl .ltx em.ok{color:var(--ok);font-weight:600}.spl .ltx i{font-style:normal;color:var(--accent);font-weight:600}
 .drl{margin:0;padding:0;list-style:none}.drl li{padding:10px 0;border-top:1px solid var(--rule)}.drl li:first-child{border-top:0}.drl b{display:block;color:var(--accent);font-size:.9rem}.drl ul{margin:4px 0 0;padding-left:18px}.drl ul li{padding:2px 0;border:0}
 .pill.soup{background:#fbeed9;color:#9a5b12}
 .pill.af{background:#efe3fb;color:#6b3fa0}
@@ -626,7 +627,7 @@ function regOf(r){return REG[r.reg]||REG.vege}
 function fdate(s,long){if(!s)return"";var p=s.split("-");return parseInt(p[2],10)+" "+(long?MOISL:MOIS)[parseInt(p[1],10)-1]}
 
 /* ---------- Quantités ---------- */
-var PLU={"gousse":"gousses","boîte":"boîtes","tranche":"tranches","carré":"carrés","botte":"bottes","sachet":"sachets","pot":"pots","brique":"briques","paquet":"paquets","bouteille":"bouteilles","feuille":"feuilles","branche":"branches"};
+var PLU={"gousse":"gousses","boîte":"boîtes","tranche":"tranches","carré":"carrés","botte":"bottes","sachet":"sachets","pot":"pots","brique":"briques","paquet":"paquets","bouteille":"bouteilles","feuille":"feuilles","branche":"branches","trait":"traits"};
 function frac(n){var i=Math.floor(n+1e-9),f=n-i;if(f>0.74)return String(i+1);if(f>0.24)return i?i+"½":"½";return i?String(i):"½"}
 function qty(q,u,buy){
   if(!q)return"";
@@ -750,7 +751,7 @@ function plan(ids){
   var act=out.reduce(function(m,x){return m+(x.n.a?x.n.m:0)},0);
   return cache[key]={out:out,rem:rem,end:end,act:act,recs:recs};
 }
-function activeOf(r){var k=f(r),m=0,E=eff(r);E.prep.forEach(function(p){m+=p.m*Math.sqrt(k)});E.etapes.forEach(function(s){if(s.a)m+=s.m});return Math.round(m+(isAp(r)?0:5))}
+function activeOf(r){var k=f(r),m=0,E=eff(r);E.prep.forEach(function(p){m+=p.m*Math.sqrt(k)});E.etapes.forEach(function(s){if(s.a)m+=s.m});return Math.round(m+(isAp(r)||isC(r)?0:5))}
 function noteTag(r){var v=notes[r.id];return (v===1?'<span class="pill good">À refaire</span>':v===-1?'<span class="pill bad">À ne pas refaire</span>':'')+(comm[r.id]?'<span class="pill" title="'+esc(comm[r.id])+'">Commenté</span>':'')}
 function totalOf(r){return plan([r.id]).end}
 
@@ -825,18 +826,29 @@ function specialBanner(){
   var d=new Date(),t=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
   return BATCH.weeks.filter(function(x){return x.special&&x.dim>=t}).map(function(x){return '<button type="button" class="spec" data-week="'+x.n+'"><span class="e">'+esc(x.ico||"✨")+'</span><span><b>'+esc(x.titre)+'</b><small>'+spDate(x)+(x.pour?' · pour '+x.pour:'')+'</small></span><i>›</i></button>'}).join("")}
 function spDate(w){var d=new Date(w.dim+"T00:00:00");return JOURSL[d.getDay()]+" "+fdate(w.dim,true)}
+/* ce qu'il faut acheter pour une recette, une fois retirés le placard, le bar et les basiques */
+function toBuy(r){return shopping([r.id]).filter(function(e){return !e.pl&&!e.plac}).map(function(e){return e.n.split(" (")[0].replace(/ (décortiquées )?non salées$| très fine$/,"")})}
+function spRow(r){var on=sel.indexOf(r.id)>=0,b=toBuy(r),fo=["Sans alcool","Léger","Moyen","Corsé"][r.force||0];
+  return '<li class="lrow'+(on?" on":"")+'" data-open="'+r.id+'"><span class="lic" style="'+tileStyle(r)+'">'+esc(r.ico)+'</span><span class="ltx"><b>'+esc(r.nom)+'</b><span>'+(isC(r)?fo:esc(regOf(r).l)+' · '+dur(activeOf(r))+' actif')+(r.opt?'':' · <i>★ conseillé</i>')+'</span>'+
+    '<em class="'+(b.length?'':'ok')+'">'+(b.length?'À acheter : '+esc(b.slice(0,4).join(", "))+(b.length>4?' + '+(b.length-4):''):'Rien à acheter')+'</em></span><button type="button" class="plus" data-tog="'+r.id+'" aria-pressed="'+on+'" aria-label="'+(on?"Retirer":"Ajouter")+' : '+esc(r.court)+'">'+(on?"✓":"+")+'</button></li>'}
+function spSection(c,l){if(!l.length)return "";
+  return '<h3 class="section-h">'+esc(c[1])+(c[3]||c[4]?' <span style="color:var(--soft);font-family:var(--body);font-size:.9rem;font-weight:500">('+l.length+')</span>':'')+'</h3>'+(c[2]?'<p class="note" style="margin-top:-4px">'+esc(c[2])+'</p>':'')+
+    (c[3]?'<ul class="spl">'+l.map(spRow).join("")+'</ul>':'<div class="grid">'+l.map(cardHTML).join("")+'</div>')}
 function specialHTML(w){
-  var rs=(w.recettes||[]).filter(function(r){return isC(r)?S.cocktail:true}),ids=rs.map(function(r){return r.id}),miss=ids.filter(function(id){return sel.indexOf(id)<0});
-  var act=rs.reduce(function(a,r){return a+(isC(r)?0:activeOf(r))},0);
+  var rs=(w.recettes||[]).filter(function(r){return isC(r)?S.cocktail:true}),core=rs.filter(function(r){return !r.opt}),mine=rs.filter(function(r){return sel.indexOf(r.id)>=0});
+  var show=mine.length?mine:core,miss=core.filter(function(r){return sel.indexOf(r.id)<0}).map(function(r){return r.id}),opts=rs.length>core.length;
+  var act=show.reduce(function(a,r){return a+(isC(r)?0:activeOf(r))},0),na=show.filter(function(r){return !isC(r)}).length,nc=show.length-na,has={};
+  show.forEach(function(r){has[r.id.replace(/^x\d+-/,"")]=1});
   var h='<div class="eyebrow" style="margin-top:12px">Édition spéciale · '+spDate(w)+(w.pour?' · pour '+w.pour:'')+'</div><h2 class="title">'+esc(w.titre)+'</h2><p class="lede">'+esc(w.intro)+'</p>';
-  h+='<div class="trio"><div class="eyebrow">Le menu</div><div class="menu4">'+rs.map(function(r){return '<button type="button" class="mini" data-open="'+r.id+'" style="'+tileStyle(r)+'"><span class="e">'+esc(r.ico)+'</span><span class="n">'+esc(r.court)+'</span></button>'}).join("")+'</div>'+
-    '<div class="trio-meta"><span><b>'+rs.filter(function(r){return !isC(r)}).length+'</b> assiettes</span><span><b>'+rs.filter(isC).length+'</b> cocktails</span><span><b>'+dur(act)+'</b> actif en tout, sur deux jours</span></div>'+
-    (miss.length?'<button class="btn full" type="button" data-addall="'+miss.join(",")+'">'+(miss.length===ids.length?'Tout ajouter aux courses':'Ajouter le reste aux courses ('+miss.length+')')+'</button><p class="note">Ta sélection de la semaine ne change pas : le menu s\'ajoute à la liste.</p>':'<button class="btn full ghost" type="button" data-view="courses">✓ Tout est dans la liste · voir les courses</button>')+
-    (miss.length<ids.length?'<button type="button" class="linkbtn" data-rmall="'+ids.join(",")+'">Retirer le menu de la liste</button>':'')+'</div>';
-  if((w.deroule||[]).length)h+='<h3 class="section-h">Le déroulé</h3><div class="trio" style="margin-top:0"><ul class="drl">'+w.deroule.map(function(x){return '<li><b>'+esc(x.q)+'</b><ul>'+x.t.map(function(y){return '<li>'+esc(y)+'</li>'}).join("")+'</ul></li>'}).join("")+'</ul></div>';
-  (w.cats||[]).concat([["","Autres"]]).forEach(function(c){var l=rs.filter(function(r){return !isC(r)&&(c[0]?r.cat===c[0]:!(w.cats||[]).some(function(k){return k[0]===r.cat}))});
-    if(l.length)h+='<h3 class="section-h">'+esc(c[1])+'</h3><div class="grid">'+l.map(cardHTML).join("")+'</div>'});
-  var cs=rs.filter(isC);if(cs.length)h+='<h3 class="section-h">Cocktails</h3><div class="grid">'+cs.map(cardHTML).join("")+'</div>';
+  h+='<div class="trio"><div class="eyebrow">'+(mine.length?'Ton menu':'Le menu conseillé')+'</div><div class="menu4">'+show.map(function(r){return '<button type="button" class="mini" data-open="'+r.id+'" style="'+tileStyle(r)+'"><span class="e">'+esc(r.ico)+'</span><span class="n">'+esc(r.court)+'</span></button>'}).join("")+'</div>'+
+    '<div class="trio-meta"><span><b>'+na+'</b> assiette'+(na>1?"s":"")+'</span><span><b>'+nc+'</b> cocktail'+(nc>1?"s":"")+'</span><span><b>'+dur(act)+'</b> actif en tout, sur deux jours</span></div>'+
+    (mine.length?'<button class="btn full ghost" type="button" data-view="courses">✓ '+mine.length+' dans la liste · voir les courses</button>':'<button class="btn full" type="button" data-addall="'+miss.join(",")+'">Tout ajouter aux courses</button><p class="note">'+(opts?'Ou compose le tien avec les + plus bas. ':'')+'Tes plats de la semaine ne changent pas : le menu s\'ajoute à la liste.</p>')+
+    (mine.length?'<p class="note">'+(miss.length?'<button type="button" class="linkbtn" data-addall="'+miss.join(",")+'">Compléter avec le menu conseillé ('+miss.length+')</button> · ':'')+'<button type="button" class="linkbtn" data-rmall="'+rs.map(function(r){return r.id}).join(",")+'">Tout retirer</button></p>':'')+'</div>';
+  var dl=(w.deroule||[]).map(function(x){return{q:x.q,t:x.t.filter(function(y){return typeof y==="string"||y[0].split(" ").some(function(k){return has[k]})}).map(function(y){return typeof y==="string"?y:y[1]})}}).filter(function(x){return x.t.length});
+  if(dl.length)h+='<details class="trio" style="margin-top:14px" data-dl="1"'+(popen.dl?' open':'')+'><summary style="cursor:pointer;font-family:var(--display);font-weight:800;font-size:1.1rem">Le déroulé de '+(mine.length?'ton menu':'la soirée')+'</summary><ul class="drl" style="margin-top:8px">'+dl.map(function(x){return '<li><b>'+esc(x.q)+'</b><ul>'+x.t.map(function(y){return '<li>'+esc(y)+'</li>'}).join("")+'</ul></li>'}).join("")+'</ul></details>';
+  var A=w.cats||[],C=w.ccats||[];
+  A.concat([["","Autres"]]).forEach(function(c){h+=spSection(c,rs.filter(function(r){return !isC(r)&&(c[0]?r.cat===c[0]:!A.some(function(k){return k[0]===r.cat}))}))});
+  C.concat([["","Cocktails"]]).forEach(function(c){h+=spSection([c[0],c[1],c[2],1],rs.filter(function(r){return isC(r)&&(c[0]?r.cat===c[0]:!C.some(function(k){return k[0]===r.cat}))}))});
   return h}
 /* Ce qui est déjà coché « pris » l'a été pour d'autres recettes : on le retient comme acheté, pour que le complément revienne dans la liste. */
 function keepBought(ids){var cur={};shopping(sel).forEach(function(e){cur[e.k]=e.q||0});
@@ -1173,13 +1185,13 @@ function openRecipe(id){
   var main=r.ing.filter(function(i){return !i.pl}),pan=r.ing.filter(function(i){return i.pl});
   var h='<div class="shead"><div class="tile" style="'+tileStyle(r)+'"><span class="rtag">'+esc(regOf(r).l)+'</span><span class="e">'+esc(r.ico)+'</span></div><button class="sclose" type="button" data-close="1" aria-label="Fermer">✕</button></div><div class="sbody">'+
     '<div class="eyebrow">'+esc(wLabel(r.w))+'</div><h2>'+esc(r.nom)+'</h2>'+(r.src?'<p class="src">'+esc(r.src)+'</p>':'')+'<p class="lede">'+esc(r.desc)+'</p>'+
-    '<div class="meta">'+(r.prot?'<span class="pill prot">≈ '+protOf(r)+' g protéines / portion</span>':'')+'<span class="pill">'+(isPD(r)?portOf(r)+uOf(r):frac(portOf(r))+' portions')+'</span><span class="pill">'+dur(activeOf(r))+' actif</span><span class="pill">'+dur(totalOf(r))+' en tout</span>'+(isAp(r)?(r.avance?'<span class="pill ice" style="white-space:normal">d\'avance : '+esc(r.avance)+'</span>':''):'<span class="pill">frigo '+r.frigo+' jours</span><span class="pill ice">'+(r.congel?"se congèle":"ne se congèle pas")+'</span>')+'</div>'+
+    '<div class="meta">'+(r.prot?'<span class="pill prot">≈ '+protOf(r)+' g protéines / portion</span>':'')+'<span class="pill">'+(isPD(r)?portOf(r)+uOf(r):frac(portOf(r))+' portions')+'</span><span class="pill">'+dur(activeOf(r))+' actif</span>'+(isC(r)?'':'<span class="pill">'+dur(totalOf(r))+' en tout</span>')+''+(isAp(r)||isC(r)?(r.avance?'<span class="pill ice" style="white-space:normal">d\'avance : '+esc(r.avance)+'</span>':''):'<span class="pill">frigo '+r.frigo+' jours</span><span class="pill ice">'+(r.congel?"se congèle":"ne se congèle pas")+'</span>')+'</div>'+
     '<h3>Ingrédients · '+(isPD(r)?portOf(r)+uOf(r):frac(portOf(r))+' portions')+'</h3><ul class="ings">'+main.map(function(i){return '<li><span>'+esc(i.n)+'</span><span>'+esc(qty(i.q*k,i.u,false))+'</span></li>'}).join("")+pan.map(function(i){return '<li class="pl"><span>'+esc(i.n)+'</span><span>'+esc(qty(i.q*k,i.u,false))+'</span></li>'}).join("")+'</ul>';
   var A=S.acc&&r.acc?r.acc:null,E=eff(r);
   if(A)h+='<h3>Accompagnement · '+esc(A.nom)+'</h3><ul class="ings">'+(A.ing||[]).map(function(i){return '<li><span>'+esc(i.n)+'</span><span>'+esc(qty(i.q*k,i.u,false))+'</span></li>'}).join("")+'</ul>'+(A.soir?'<p class="note">Le soir du repas'+(A.m?" ("+A.m+" min)":"")+' : '+esc(A.soir)+'</p>'+(A.m>=3?tbtn(A.nom,A.m,regOf(r).c):''):A.dim?'<p class="note">Préparé le dimanche avec le plat (étapes ci-dessous).</p>':'');
   if(r.boost)h+='<h3>Version sportive · +'+r.boost.g+' g de protéines / portion</h3><div class="tips"><div>'+esc(r.boost.t)+((r.boost.ing||[]).length?'<br><small>'+esc(r.boost.ing.map(function(i){return i.n+" "+qty(i.q*k,i.u,false)}).join(" · "))+'</small>':'')+'<br><small>'+(S.sport?'Incluse dans la liste de courses (réglage « Version sportive » activé).':'Active « Version sportive » dans les réglages pour l\'ajouter aux courses.')+'</small></div></div>';
   if(E.prep.length)h+='<h3>Mise en place</h3><div class="preps">'+E.prep.map(function(p){return '<div><b>'+esc(p.a)+'</b> · '+esc(p.x)+' '+esc(qty(p.q*k,p.u||"",false))+'</div>'}).join("")+'</div>';
-  h+='<h3>Préparation</h3><ol class="steps">'+E.etapes.map(function(s){return '<li>'+esc(s.t)+'<small>'+(s.a?"":"cuisson seule · ")+dur(s.m)+(s.p==="four"?" · four "+s.T+" °C":s.p==="kamado"?" · kamado "+s.T+" °C":s.p==="airfryer"?" · air fryer "+s.T+" °C":s.p==="sousvide"?" · sous vide "+s.T+" °C":"")+'</small>'+(s.m>=3?tbtn(r.court+" · "+s.t.split(/[.,:;]/)[0].slice(0,40),s.m,regOf(r).c):'')+'</li>'}).join("")+(isAp(r)?'':'<li>Laisser tiédir, répartir en boîtes, étiqueter.<small>'+(r.congel?"Frigo "+r.frigo+" jours, ou congélateur jusqu'à 3 mois":"Frigo "+r.frigo+" jours")+'</small></li>')+'</ol>';
+  h+='<h3>Préparation</h3><ol class="steps">'+E.etapes.map(function(s){return '<li>'+esc(s.t)+'<small>'+(s.a?"":"cuisson seule · ")+dur(s.m)+(s.p==="four"?" · four "+s.T+" °C":s.p==="kamado"?" · kamado "+s.T+" °C":s.p==="airfryer"?" · air fryer "+s.T+" °C":s.p==="sousvide"?" · sous vide "+s.T+" °C":"")+'</small>'+(s.m>=3?tbtn(r.court+" · "+s.t.split(/[.,:;]/)[0].slice(0,40),s.m,regOf(r).c):'')+'</li>'}).join("")+(isAp(r)||isC(r)?'':'<li>Laisser tiédir, répartir en boîtes, étiqueter.<small>'+(r.congel?"Frigo "+r.frigo+" jours, ou congélateur jusqu'à 3 mois":"Frigo "+r.frigo+" jours")+'</small></li>')+'</ol>';
   h+='<div class="tips">'+(r.servir?'<div><b>Servir avec</b>'+esc(r.servir)+'</div>':'')+(r.rechauf?'<div><b>Réchauffer</b>'+esc(r.rechauf)+'</div>':'')+(r.astuce?'<div><b>Astuce</b>'+esc(r.astuce)+'</div>':'')+'</div>';
   if(isC(r)){var mb=missBar(r);h+=(mb.length?'<div class="callout">Pas coché dans ton bar : '+esc(mb.join(", "))+'. Coche-le dans Courses › Bar si tu l\'as.</div>':'')+(r.sansalc?'<h3>Version sans alcool</h3><div class="tips"><div>'+esc(r.sansalc)+'</div></div>':'')}
   if(S.enfant&&ageM()!=null&&!isC(r))h+='<h3>Pour l\'enfant · '+esc(ageTxt())+'</h3><ul class="kid">'+childTips(r).map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul>';
@@ -1348,6 +1360,7 @@ function copyText(txt,msg){(navigator.clipboard?navigator.clipboard.writeText(tx
 function toast(t){var el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(function(){el.classList.remove("on")},1800)}
 function toggle(id){var i=sel.indexOf(id);if(i>=0)sel.splice(i,1);else{if(R[id]&&R[id].sp)keepBought([id]);sel.push(id)}cache={};save()}
 
+document.addEventListener("toggle",function(ev){var d=ev.target;if(d&&d.getAttribute&&d.getAttribute("data-dl")){popen.dl=d.open;LS.set("popen",popen)}},true);
 document.addEventListener("click",function(ev){
   var t=ev.target,b;
   if((b=t.closest("[data-close]"))||t.id==="shade"){closeSheet();render();return}
