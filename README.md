@@ -6,6 +6,7 @@ Application de batch cooking : chaque semaine, une proposition de plats (viande 
 
 - `index.html` : l'application (un seul fichier).
 - `data/sNN.js` : une semaine de recettes par fichier, ajoutée chaque jeudi soir.
+- `data/xNN.js` : éditions spéciales, hors du rythme hebdomadaire (fêtes) ; `n` vaut 1000 + NN, `special` donne leur nom, `type:"apero"` leurs recettes.
 - `manifest.webmanifest`, `sw.js`, `icons/` : installation sur l'écran d'accueil et fonctionnement hors ligne.
 
 Les recettes inspirées de livres sont réécrites et adaptées ; aucun texte de livre n'est reproduit ici.
